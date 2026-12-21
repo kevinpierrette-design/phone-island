@@ -1590,6 +1590,8 @@ html.qm-open { overflow: hidden; }
     return { sum: sum, open: open };
   }
   function drawMulti(its) {
+    var first = $('f-repair').options[0]; if (first && !first.value) first.text = extra.length ? 'Ajouter une autre réparation' : 'Choisir';
+    if (!extra.length) $('multi-note').hidden = true;
     var ul = $('multi-list'); ul.textContent = '';
     ul.hidden = !extra.length;
     if (!extra.length) return;
@@ -1603,6 +1605,19 @@ html.qm-open { overflow: hidden; }
       ul.appendChild(li);
     });
   }
+  // v28 (owner, 2026-12-20): a repair chosen goes straight into the list below; the menu is then free for the next one
+  function commitRepair() {
+    var r = $('f-repair').value;
+    if (r) {
+      var it = { device: $('f-device').value, model: $('f-model').value.trim(), repair: r };
+      if (!extra.some(function (x) { return x.device === it.device && x.model === it.model && x.repair === it.repair; })) extra.push(it);
+      $('f-repair').value = '';
+      $('multi-note').textContent = 'Ajoutée à votre demande. Choisissez une autre réparation si besoin.'; $('multi-note').hidden = false;
+    }
+    build();
+  }
+  $('f-repair').addEventListener('change', commitRepair);
+  $('multi-add').hidden = true;
   $('multi-add').addEventListener('click', function () {
     var note = $('multi-note');
     if (!$('f-repair').value) {
@@ -1769,6 +1784,7 @@ html.qm-open { overflow: hidden; }
     var device = $('f-device').value, model = $('f-model').value.trim(), repair = $('f-repair').value,
         town = $('f-town').value, date = frDate($('f-date').value), slot = $('f-slot').value,
         name = $('f-name').value.trim(), notes = $('f-notes').value.trim();
+    var its1 = items(); if (its1.length === 1 && !repair) { device = its1[0].device; model = its1[0].model; repair = its1[0].repair; }
     var placeEl = document.querySelector('input[name="place"]:checked'), place = placeEl ? placeEl.value : '';
     var payEl = document.querySelector('input[name="pay"]:checked'), pay = payEl ? payEl.value : '';
     showPlace(place, town);
@@ -1833,7 +1849,7 @@ html.qm-open { overflow: hidden; }
     if (o.device) setSelect('f-device', o.device);
     if (o.model != null) $('f-model').value = o.model;
     if (o.repair) setSelect('f-repair', o.repair);
-    build();
+    commitRepair();
   }
   ['f-device', 'f-model', 'f-repair', 'f-town', 'f-date', 'f-slot', 'f-name', 'f-notes', 'f-eco'].forEach(function (id) {
     if (!$(id)) return;
@@ -1862,6 +1878,7 @@ html.qm-open { overflow: hidden; }
     var device = $('f-device').value, model = $('f-model').value.trim(), repair = $('f-repair').value;
     var placeEl = document.querySelector('input[name="place"]:checked'), price = shownPrice(device, model, repair);
     var its = items();
+    if (its.length === 1 && !repair) { device = its[0].device; model = its[0].model; repair = its[0].repair; price = shownPrice(device, model, repair); }
     if (its.length > 1) { repair = its.map(function (it) { return phoneOf(it.device, it.model) + ' : ' + it.repair; }).join(' + '); var tt = totals(its); price = tt.open ? '' : tt.sum; }
     var d = { k: CARNET_KEY, via: via, device: device, model: model, repair: repair, price: typeof price === 'number' ? price : '',
               place: placeEl ? placeEl.value : '', town: placeEl && placeEl.value === 'home' ? $('f-town').value : '',
