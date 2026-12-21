@@ -813,6 +813,19 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
 .quote-go svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
 .quote-go.is-off { opacity: .45; }
 #quote-print { display: none; }
+.quote-need { margin: 8px 0 0; font-size: 14px; color: #B8862F; text-align: center; }
+.qm { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.qm[hidden] { display: none; }
+html.qm-open { overflow: hidden; }
+.qm-in { background: #fff; color: #111; border-radius: 22px; width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px; gap: 12px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); }
+.qm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+.qm-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0,0,0,.07); font-size: 20px; cursor: pointer; color: inherit; }
+.qm-img { overflow: auto; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); min-height: 0; flex: 1; }
+.qm-img img { display: block; width: 100%; height: auto; }
+.qm-btns { display: flex; flex-direction: column; gap: 8px; }
+.qm-btns .btn { width: 100%; justify-content: center; }
+.qm-hint { margin: 0; font-size: 13px; opacity: .65; text-align: center; }
+
 #quote-print.rendering { display: block; position: fixed; left: -10000px; top: 0; width: 794px; }
 #quote-print.rendering .qs { width: 794px; min-height: 1123px; }
 .model-back { display: inline-block; margin: 8px 2px 0; padding: 0; border: 0; background: none; color: #B8862F; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -1190,8 +1203,8 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
             </div>
           </fieldset>
           <div class="fl full">
-            <input class="fl-input" id="f-name" type="text" autocomplete="given-name">
-            <label class="fl-label" for="f-name">Prénom <span class="fl-opt">(facultatif)</span></label>
+            <input class="fl-input" id="f-name" type="text" autocomplete="name">
+            <label class="fl-label" for="f-name">Nom et prénom</label>
           </div>
           <div class="fl full">
             <textarea class="fl-input" id="f-notes" placeholder="ex. l’écran est fissuré en bas à droite, le tactile marche encore"></textarea>
@@ -1207,6 +1220,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
           <p class="wa-need" id="wa-need" role="status">Dites-nous d’abord si l’on vient chez vous ou si vous vous déplacez.</p>
           <a class="btn btn-fill btn-wide" id="wa-send" href="https://wa.me/596696174732" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Envoyer sur WhatsApp</a>
           <button class="btn btn-line btn-wide quote-go" type="button" id="quote-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12.5h6M9.5 16h6"/></svg>Télécharger le devis (PDF)</button>
+          <p class="quote-need" id="quote-need" role="status" hidden>Indiquez votre nom et prénom pour le devis.</p>
           <div class="mail" data-mail-for="wa-send" data-name="f-name" data-subject="Rendez-vous réparation"></div>
           <p class="privacy-note">Vos réponses servent uniquement à traiter votre demande&nbsp;: elles nous arrivent sur WhatsApp, ou par e-mail si vous le choisissez. Le site, lui, ne garde rien. <a href="confidentialite.html">Vos données et vos droits</a></p>
           <p class="wa-alt">Ou écrivez-nous au <span class="num" id="num-book">0696 17 47 32</span><button class="copy" type="button" data-copy="0696 17 47 32" data-target="num-book">Copier</button></p>
@@ -1732,7 +1746,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   /* ---------- booking: the message to Phone Island, written as the form is filled ---------- */
   var DATA = {"gens":[["6, 7, 8, SE",["6 / 6s","7 / 7 Plus","8","8 Plus","SE 2022"]],["X, XS, XR",["X","XS","XS Max","XR"]],["11",["11","11 Pro","11 Pro Max"]],["12",["12 mini","12","12 Pro","12 Pro Max"]],["13",["13 mini","13","13 Pro","13 Pro Max"]],["14",["14","14 Plus","14 Pro","14 Pro Max"]],["15",["15","15 Plus","15 Pro","15 Pro Max"]],["16",["16e","16","16 Plus","16 Pro","16 Pro Max"]],["17",["17e","17","Air","17 Pro","17 Pro Max"]]],"prices":{"6 / 6s":{"e":20,"b":30,"c":40,"v":null,"f":null,"s":[null,null,null,null,null,null,null,null,null,null],"d":25,"x":55,"eo":null,"bo":null,"cu":20},"7 / 7 Plus":{"e":25,"b":40,"c":55,"v":null,"f":null,"s":[null,null,null,null,null,null,null,null,null,null],"d":25,"x":55,"eo":null,"bo":null,"cu":35},"8":{"e":30,"b":40,"c":60,"v":null,"f":null,"s":[null,null,null,null,null,null,null,null,null,null],"d":25,"x":55,"eo":null,"bo":null,"cu":40},"8 Plus":{"e":30,"b":40,"c":70,"v":null,"f":null,"s":[null,null,null,null,null,null,null,null,null,null],"d":25,"x":55,"eo":null,"bo":null,"cu":50},"SE 2022":{"e":45,"b":45,"c":90,"v":null,"f":null,"s":[null,null,null,null,null,null,null,null,null,null],"d":25,"x":55,"eo":null,"bo":115,"cu":70},"X":{"e":45,"b":60,"c":80,"v":null,"f":null,"s":[60,55,60,50,60,70,65,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":60},"XS":{"e":50,"b":60,"c":90,"v":null,"f":null,"s":[70,60,60,50,65,70,65,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":70},"XS Max":{"e":70,"b":65,"c":110,"v":null,"f":null,"s":[70,60,65,50,60,85,65,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":90},"XR":{"e":60,"b":50,"c":100,"v":null,"f":null,"s":[65,55,65,50,60,75,75,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":80},"11":{"e":65,"b":50,"c":110,"v":null,"f":null,"s":[65,55,65,50,65,65,75,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":90},"11 Pro":{"e":70,"b":60,"c":120,"v":null,"f":null,"s":[90,65,70,50,80,75,75,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":90},"11 Pro Max":{"e":85,"b":75,"c":130,"v":null,"f":null,"s":[90,60,65,55,80,75,null,null,null,null],"d":35,"x":55,"eo":null,"bo":null,"cu":100},"12 mini":{"e":120,"b":50,"c":130,"v":null,"f":null,"s":[100,60,65,60,65,70,70,null,null,null],"d":35,"x":55,"eo":null,"bo":125,"cu":110},"12":{"e":100,"b":50,"c":120,"v":null,"f":null,"s":[70,60,65,50,70,75,75,null,null,null],"d":35,"x":55,"eo":160,"bo":125,"cu":100},"12 Pro":{"e":110,"b":50,"c":140,"v":null,"f":null,"s":[160,60,65,50,70,75,75,null,null,null],"d":35,"x":55,"eo":160,"bo":125,"cu":110},"12 Pro Max":{"e":125,"b":70,"c":155,"v":null,"f":null,"s":[130,60,70,60,75,65,65,null,null,null],"d":35,"x":55,"eo":null,"bo":125,"cu":125},"13 mini":{"e":145,"b":60,"c":115,"v":null,"f":null,"s":[65,65,70,55,70,null,null,null,null,null],"d":55,"x":55,"eo":190,"bo":125,"cu":95},"13":{"e":130,"b":60,"c":120,"v":null,"f":null,"s":[65,60,65,55,70,75,null,null,null,null],"d":55,"x":55,"eo":170,"bo":125,"cu":100},"13 Pro":{"e":140,"b":65,"c":150,"v":null,"f":null,"s":[140,65,65,55,75,null,null,null,null,null],"d":55,"x":55,"eo":null,"bo":130,"cu":120},"13 Pro Max":{"e":155,"b":70,"c":165,"v":null,"f":null,"s":[140,60,65,65,75,null,null,null,null,null],"d":55,"x":55,"eo":null,"bo":125,"cu":135},"14":{"e":140,"b":80,"c":140,"v":60,"f":null,"s":[90,70,65,55,65,70,65,null,null,null],"d":55,"x":55,"eo":null,"bo":130,"cu":120},"14 Plus":{"e":175,"b":85,"c":170,"v":60,"f":null,"s":[100,75,65,55,70,70,70,null,null,null],"d":55,"x":55,"eo":240,"bo":130,"cu":150},"14 Pro":{"e":170,"b":75,"c":200,"v":null,"f":null,"s":[130,65,60,60,80,70,70,null,null,null],"d":55,"x":55,"eo":325,"bo":130,"cu":170},"14 Pro Max":{"e":190,"b":90,"c":240,"v":null,"f":null,"s":[120,65,60,60,75,null,70,null,null,null],"d":55,"x":55,"eo":400,"bo":130,"cu":210},"15":{"e":160,"b":80,"c":150,"v":70,"f":null,"s":[120,65,70,60,80,65,75,null,null,null],"d":55,"x":55,"eo":330,"bo":130,"cu":130},"15 Plus":{"e":180,"b":80,"c":180,"v":80,"f":null,"s":[100,70,65,55,80,65,75,null,null,null],"d":55,"x":55,"eo":340,"bo":130,"cu":160},"15 Pro":{"e":200,"b":85,"c":250,"v":null,"f":null,"s":[120,75,65,60,80,65,65,null,null,null],"d":55,"x":55,"eo":340,"bo":130,"cu":220},"15 Pro Max":{"e":220,"b":90,"c":275,"v":null,"f":null,"s":[120,75,70,60,80,70,70,null,null,null],"d":55,"x":55,"eo":390,"bo":145,"cu":245},"16e":{"e":260,"b":130,"c":230,"v":null,"f":null,"s":[100,85,60,60,80,null,75,null,null,null],"d":55,"x":55,"eo":280,"bo":135,"cu":210},"16":{"e":250,"b":90,"c":180,"v":90,"f":null,"s":[120,85,70,60,75,80,80,null,null,null],"d":55,"x":55,"eo":300,"bo":140,"cu":160},"16 Plus":{"e":280,"b":100,"c":200,"v":110,"f":null,"s":[130,75,70,70,75,80,80,null,null,null],"d":55,"x":55,"eo":320,"bo":130,"cu":180},"16 Pro":{"e":300,"b":130,"c":280,"v":null,"f":null,"s":[130,90,65,55,70,80,70,null,null,null],"d":55,"x":55,"eo":340,"bo":145,"cu":250},"16 Pro Max":{"e":360,"b":130,"c":320,"v":null,"f":null,"s":[140,90,75,60,70,80,80,null,null,null],"d":55,"x":55,"eo":370,"bo":145,"cu":290},"17e":{"e":null,"b":null,"c":null,"v":null,"f":null,"s":[100,null,60,60,80,null,70,null,null,null],"d":55,"x":55,"eo":null,"bo":null,"cu":null},"17":{"e":280,"b":110,"c":200,"v":100,"f":null,"s":[130,105,75,60,80,85,85,null,null,null],"d":55,"x":55,"eo":370,"bo":135,"cu":180},"Air":{"e":330,"b":130,"c":260,"v":null,"f":null,"s":[140,135,75,50,80,85,80,null,null,null],"d":55,"x":55,"eo":410,"bo":145,"cu":240},"17 Pro":{"e":340,"b":130,"c":300,"v":null,"f":110,"s":[140,125,70,60,85,85,85,null,null,null],"d":55,"x":55,"eo":400,"bo":145,"cu":270},"17 Pro Max":{"e":400,"b":145,"c":340,"v":null,"f":125,"s":[130,125,70,60,null,85,80,null,null,null],"d":55,"x":55,"eo":410,"bo":160,"cu":310}},"lcd":["6 / 6s","7 / 7 Plus","8","8 Plus","SE 2022","XR","11"]};
   var GENS = DATA.gens, P = DATA.prices;
-  var PARTS = ['Caméra arrière', 'Caméra avant', 'Haut-parleur du haut', 'Haut-parleur du bas', 'Connecteur de charge', 'Bouton power', 'Boutons volume', 'Micro', 'Vibreur', 'Tiroir SIM'];
+  var SMALL_PARTS = ['Caméra arrière', 'Caméra avant', 'Haut-parleur du haut', 'Haut-parleur du bas', 'Connecteur de charge', 'Bouton power', 'Boutons volume', 'Micro', 'Vibreur', 'Tiroir SIM'];
   // the iPhone repairs (v23: Apple's own screen and battery next to the compatible ones; build23.py IPHONE_TILES)
   var MAIN = [['e', 'Écran'], ['eo', 'Écran d’origine'], ['b', 'Batterie'], ['bo', 'Batterie d’origine'], ['c', 'Châssis'],
               ['cu', 'Châssis d’occasion'], ['v', 'Vitre arrière'], ['f', 'Fenêtre arrière']];
@@ -1820,7 +1834,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
     var m = modelKey(model); if (!m) return undefined;
     var d = P[m], keys = MAIN.concat(IPHONE_CARE);
     for (i = 0; i < keys.length; i++) if (keys[i][1] === repair) return d[keys[i][0]];
-    var k = PARTS.indexOf(repair);
+    var k = SMALL_PARTS.indexOf(repair);
     return k > -1 ? d.s[k] : undefined;
   }
   // v23 (owner, 2026-11-04): is the part ordered for this repair (devices23.py ORDER)? Said in the message: « Pièce : sur commande »
@@ -1933,6 +1947,29 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   // if they cannot load, the print window is the way out
   function loadJS(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
   var pdfLibs = null;
+  function download(url, file) {
+    var a = document.createElement('a'); a.href = url; a.download = file; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+  }
+  // the quote on screen while the file downloads; « Télécharger à nouveau » if the phone asked first
+  function showQuote(src, url, file) {
+    var m = $('quote-modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'quote-modal'; m.className = 'qm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Votre devis');
+      m.innerHTML = '<div class="qm-in"><div class="qm-top"><b>Votre devis est téléchargé</b><button type="button" class="qm-x" aria-label="Fermer">×</button></div>' +
+        '<div class="qm-img"><img alt="Aperçu du devis"></div><div class="qm-btns"><a class="btn btn-fill qm-dl">Télécharger à nouveau</a><button type="button" class="btn btn-line qm-close">Fermer</button></div>' +
+        '<p class="qm-hint">Sur iPhone, il est dans l’app Fichiers, dossier Téléchargements.</p></div>';
+      document.body.appendChild(m);
+      var close = function () { m.hidden = true; document.documentElement.classList.remove('qm-open'); };
+      m.querySelector('.qm-x').addEventListener('click', close); m.querySelector('.qm-close').addEventListener('click', close);
+      m.addEventListener('click', function (e) { if (e.target === m) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+    }
+    m.querySelector('img').src = src;
+    var dl = m.querySelector('.qm-dl'); dl.href = url; dl.setAttribute('download', file);
+    m.hidden = false; document.documentElement.classList.add('qm-open');
+    m.querySelector('.qm-x').focus();
+  }
   function libs() { return pdfLibs || (pdfLibs = loadJS('assets/devis/html2canvas.min.js').then(function () { return loadJS('assets/devis/jspdf.umd.min.js'); })); }
   $('quote-go').addEventListener('click', function () {
     var btn = $('quote-go');
@@ -1941,6 +1978,14 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
       $('wa-send').click(); return;             // the same nudge as WhatsApp: where the repair happens, the commune
     }
     if (btn.getAttribute('aria-busy') === 'true') return;
+    if ($('f-name').value.trim().length < 2) {                // v28 (owner): the quote carries the client's name
+      var fl = $('f-name').closest('.fl') || $('f-name');
+      fl.classList.add('want'); $('quote-need').hidden = false;
+      fl.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+      setTimeout(function () { $('f-name').focus({ preventScroll: true }); }, reduce.matches ? 0 : 450);
+      return;
+    }
+    $('quote-need').hidden = true;
     var box = $('quote-print');
     if (!box) { box = document.createElement('div'); box.id = 'quote-print'; document.body.appendChild(box); }
     box.innerHTML = quoteHTML();
@@ -1967,7 +2012,11 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
         if (h > 297) { h = 297; w = cv.width * h / cv.height; }
         pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
         var no = (sheet.querySelector('.no') || {}).textContent || '';
-        pdf.save('Devis Phone Island ' + no.replace(/^N°\s*/, '') + '.pdf');
+        var file = 'Devis Phone Island ' + no.replace(/^N°\s*/, '') + '.pdf';
+        var blob = new Blob([pdf.output('arraybuffer')], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        download(url, file);
+        showQuote(cv.toDataURL('image/jpeg', 0.85), url, file);
         end();
       });
     }).catch(function (e) { if (window.console) console.warn('devis', e); fallback(); });
@@ -2057,7 +2106,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
     var z = town ? ZINFO[ZONE_OF[town]] : null;
     if (z && place === 'home') lines.splice(lines.length - 1, 0, ['Déplacement : ', z.fee]);
     lines.push(['Paiement : ', PAY_WAYS[pay] || '[lien de paiement ou espèces]']);
-    if (name) lines.push(['Prénom : ', name]);
+    if (name) lines.push(['Nom : ', name]);
     if (notes) lines.push(['Précisions : ', notes]);
     var prev = $('wa-preview');
     var msg = bubble(prev, lines);
@@ -2133,7 +2182,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   var DEFAULT_GEN = 6, DEFAULT_MODEL = '15';
   /* ---------- prices: one tool for every device (rail, model selector, drawn device, tiles) ---------- */
   var gensBox = $('gens'), modelsBox = $('models'), thumb = $('seg-thumb'), mainBox = $('pc-main'), smallList = $('pc-small'), careBox = $('pc-care-list');
-  DEVS.iphone = { name: 'iPhone', device: 'iPhone', shape: 'phone', genLabel: 'Génération', gens: GENS, prices: P, main: MAIN, parts: PARTS, def: DEFAULT_MODEL,
+  DEVS.iphone = { name: 'iPhone', device: 'iPhone', shape: 'phone', genLabel: 'Génération', gens: GENS, prices: P, main: MAIN, parts: SMALL_PARTS, def: DEFAULT_MODEL,
                   care: IPHONE_CARE, careNote: '',
                   sub: { d: 'après un contact avec l’eau', x: 'de l’ancien téléphone au nouveau', eo: 'pièce Apple', b: 'compatible', bo: 'pièce Apple', c: 'd’origine Apple, neuf', cu: 'd’origine Apple' },
                   help: 'Ouvrez Réglages, puis Général, puis Informations : le nom du modèle est écrit en haut.' };

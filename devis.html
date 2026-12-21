@@ -338,7 +338,9 @@ table.s-t{width:100%;border-collapse:collapse;margin-top:30px}
       var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), w = 210, h = cv.height * w / cv.width;
       if (h > 297) { h = 297; w = cv.width * h / cv.height; }
       pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
-      pdf.save(name + '.pdf');
+      var url = URL.createObjectURL(new Blob([pdf.output('arraybuffer')], { type: 'application/octet-stream' }));
+      var a = document.createElement('a'); a.href = url; a.download = name + '.pdf'; document.body.appendChild(a); a.click();
+      setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 60000);
     }).catch(function () {
       sheet.setAttribute('style', old);
       var t = document.title; document.title = name; window.print(); setTimeout(function () { document.title = t; }, 1000);

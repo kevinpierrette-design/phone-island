@@ -628,6 +628,19 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
 .quote-go svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
 .quote-go.is-off { opacity: .45; }
 #quote-print { display: none; }
+.quote-need { margin: 8px 0 0; font-size: 14px; color: #B8862F; text-align: center; }
+.qm { position: fixed; inset: 0; z-index: 10000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+.qm[hidden] { display: none; }
+html.qm-open { overflow: hidden; }
+.qm-in { background: #fff; color: #111; border-radius: 22px; width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; padding: 16px; gap: 12px; box-shadow: 0 30px 80px -30px rgba(0,0,0,.6); }
+.qm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 17px; }
+.qm-x { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(0,0,0,.07); font-size: 20px; cursor: pointer; color: inherit; }
+.qm-img { overflow: auto; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); min-height: 0; flex: 1; }
+.qm-img img { display: block; width: 100%; height: auto; }
+.qm-btns { display: flex; flex-direction: column; gap: 8px; }
+.qm-btns .btn { width: 100%; justify-content: center; }
+.qm-hint { margin: 0; font-size: 13px; opacity: .65; text-align: center; }
+
 #quote-print.rendering { display: block; position: fixed; left: -10000px; top: 0; width: 794px; }
 #quote-print.rendering .qs { width: 794px; min-height: 1123px; }
 .model-back { display: inline-block; margin: 8px 2px 0; padding: 0; border: 0; background: none; color: #B8862F; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
@@ -898,8 +911,8 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
             </div>
           </fieldset>
           <div class="fl full">
-            <input class="fl-input" id="f-name" type="text" autocomplete="given-name">
-            <label class="fl-label" for="f-name">Prénom <span class="fl-opt">(facultatif)</span></label>
+            <input class="fl-input" id="f-name" type="text" autocomplete="name">
+            <label class="fl-label" for="f-name">Nom et prénom</label>
           </div>
           <div class="fl full">
             <textarea class="fl-input" id="f-notes" placeholder="ex. l’écran est fissuré en bas à droite, le tactile marche encore"></textarea>
@@ -915,6 +928,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
           <p class="wa-need" id="wa-need" role="status">Dites-nous d’abord si l’on vient chez vous ou si vous vous déplacez.</p>
           <a class="btn btn-fill btn-wide" id="wa-send" href="https://wa.me/596696174732" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Envoyer sur WhatsApp</a>
           <button class="btn btn-line btn-wide quote-go" type="button" id="quote-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5h7l4 4V20.5H7z"/><path d="M14 3.5v4h4M9.5 12.5h6M9.5 16h6"/></svg>Télécharger le devis (PDF)</button>
+          <p class="quote-need" id="quote-need" role="status" hidden>Indiquez votre nom et prénom pour le devis.</p>
           <div class="mail" data-mail-for="wa-send" data-name="f-name" data-subject="Rendez-vous réparation"></div>
           <p class="privacy-note">Vos réponses servent uniquement à traiter votre demande&nbsp;: elles nous arrivent sur WhatsApp, ou par e-mail si vous le choisissez. Le site, lui, ne garde rien. <a href="confidentialite.html">Vos données et vos droits</a></p>
           <p class="wa-alt">Ou écrivez-nous au <span class="num" id="num-book">0696 17 47 32</span><button class="copy" type="button" data-copy="0696 17 47 32" data-target="num-book">Copier</button></p>
@@ -1636,6 +1650,29 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   // if they cannot load, the print window is the way out
   function loadJS(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
   var pdfLibs = null;
+  function download(url, file) {
+    var a = document.createElement('a'); a.href = url; a.download = file; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 1000);
+  }
+  // the quote on screen while the file downloads; « Télécharger à nouveau » if the phone asked first
+  function showQuote(src, url, file) {
+    var m = $('quote-modal');
+    if (!m) {
+      m = document.createElement('div'); m.id = 'quote-modal'; m.className = 'qm'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', 'Votre devis');
+      m.innerHTML = '<div class="qm-in"><div class="qm-top"><b>Votre devis est téléchargé</b><button type="button" class="qm-x" aria-label="Fermer">×</button></div>' +
+        '<div class="qm-img"><img alt="Aperçu du devis"></div><div class="qm-btns"><a class="btn btn-fill qm-dl">Télécharger à nouveau</a><button type="button" class="btn btn-line qm-close">Fermer</button></div>' +
+        '<p class="qm-hint">Sur iPhone, il est dans l’app Fichiers, dossier Téléchargements.</p></div>';
+      document.body.appendChild(m);
+      var close = function () { m.hidden = true; document.documentElement.classList.remove('qm-open'); };
+      m.querySelector('.qm-x').addEventListener('click', close); m.querySelector('.qm-close').addEventListener('click', close);
+      m.addEventListener('click', function (e) { if (e.target === m) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+    }
+    m.querySelector('img').src = src;
+    var dl = m.querySelector('.qm-dl'); dl.href = url; dl.setAttribute('download', file);
+    m.hidden = false; document.documentElement.classList.add('qm-open');
+    m.querySelector('.qm-x').focus();
+  }
   function libs() { return pdfLibs || (pdfLibs = loadJS('assets/devis/html2canvas.min.js').then(function () { return loadJS('assets/devis/jspdf.umd.min.js'); })); }
   $('quote-go').addEventListener('click', function () {
     var btn = $('quote-go');
@@ -1644,6 +1681,14 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
       $('wa-send').click(); return;             // the same nudge as WhatsApp: where the repair happens, the commune
     }
     if (btn.getAttribute('aria-busy') === 'true') return;
+    if ($('f-name').value.trim().length < 2) {                // v28 (owner): the quote carries the client's name
+      var fl = $('f-name').closest('.fl') || $('f-name');
+      fl.classList.add('want'); $('quote-need').hidden = false;
+      fl.scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'center' });
+      setTimeout(function () { $('f-name').focus({ preventScroll: true }); }, reduce.matches ? 0 : 450);
+      return;
+    }
+    $('quote-need').hidden = true;
     var box = $('quote-print');
     if (!box) { box = document.createElement('div'); box.id = 'quote-print'; document.body.appendChild(box); }
     box.innerHTML = quoteHTML();
@@ -1670,7 +1715,11 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
         if (h > 297) { h = 297; w = cv.width * h / cv.height; }
         pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
         var no = (sheet.querySelector('.no') || {}).textContent || '';
-        pdf.save('Devis Phone Island ' + no.replace(/^N°\s*/, '') + '.pdf');
+        var file = 'Devis Phone Island ' + no.replace(/^N°\s*/, '') + '.pdf';
+        var blob = new Blob([pdf.output('arraybuffer')], { type: 'application/octet-stream' });
+        var url = URL.createObjectURL(blob);
+        download(url, file);
+        showQuote(cv.toDataURL('image/jpeg', 0.85), url, file);
         end();
       });
     }).catch(function (e) { if (window.console) console.warn('devis', e); fallback(); });
@@ -1760,7 +1809,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
     var z = town ? ZINFO[ZONE_OF[town]] : null;
     if (z && place === 'home') lines.splice(lines.length - 1, 0, ['Déplacement : ', z.fee]);
     lines.push(['Paiement : ', PAY_WAYS[pay] || '[lien de paiement ou espèces]']);
-    if (name) lines.push(['Prénom : ', name]);
+    if (name) lines.push(['Nom : ', name]);
     if (notes) lines.push(['Précisions : ', notes]);
     var prev = $('wa-preview');
     var msg = bubble(prev, lines);
