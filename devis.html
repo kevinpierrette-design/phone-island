@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Devis · Phone Island</title>
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<style>
+@font-face{font-family:"Inter";src:url(assets/inter-latin.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--ink:#111;--mute:#6E6A63;--line:#E7E1D6;--cream:#F3EBDD;--bg:#FBF8F2;--gold:#B8862F;--gold-l:#E2B662}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 120px}
+h1{font-size:34px;letter-spacing:-.03em;margin:4px 0 2px}
+.lead{color:var(--mute);margin:0 0 22px}
+.box{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.box h2{font-size:18px;margin:0 0 12px;letter-spacing:-.01em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media (max-width:560px){.row,.row3{grid-template-columns:1fr}}
+label.f{display:block;font-size:12px;color:var(--mute);margin:0 0 4px 2px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#fff;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-l);outline-offset:0;border-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:12px 18px;font-weight:600;cursor:pointer;background:var(--cream);color:var(--ink)}
+.btn.dark{background:var(--ink);color:var(--gold-l)}
+.btn.wa{background:#25D366;color:#fff}
+.btn.sm{padding:8px 14px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+details summary{cursor:pointer;font-weight:600;list-style:none}
+details summary::-webkit-details-marker{display:none}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.lines{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ln{display:grid;grid-template-columns:1fr 64px 96px 36px;gap:8px;align-items:center}
+.ln .x{border:0;background:var(--cream);border-radius:50%;width:36px;height:36px;cursor:pointer;font-size:18px}
+@media (max-width:560px){.ln{grid-template-columns:1fr 54px 84px 34px}}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(251,248,242,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;justify-content:center;flex-wrap:wrap;z-index:5}
+.total-live{font-weight:700;align-self:center;margin-right:6px}
+@media (max-width:560px){.bar{gap:6px}.bar .btn{padding:10px 13px;font-size:14px}.total-live{width:100%;text-align:center;margin:0}}
+
+/* ---------- the quote itself (A4) ---------- */
+.sheet-wrap{overflow-x:auto;margin-top:22px}
+.sheet{width:794px;min-height:1123px;margin:0 auto;background:#fff;padding:56px 60px 50px;box-shadow:0 10px 40px -20px rgba(40,25,5,.35);color:#111;font-size:13px;line-height:1.45;display:flex;flex-direction:column}
+.s-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.s-brand{display:flex;gap:14px;align-items:center}
+.s-brand img{width:62px;height:62px;object-fit:contain}
+.s-brand b{font-size:22px;letter-spacing:-.02em;display:block}
+.s-brand span{color:var(--mute);font-size:12px}
+.s-title{text-align:right}
+.s-title h2{margin:0;font-size:34px;letter-spacing:.08em;font-weight:800}
+.s-title div{color:var(--mute)}
+.s-title .no{color:#111;font-weight:600;font-size:14px;margin-top:4px}
+.s-parties{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px}
+.s-parties h3{font-size:10px;letter-spacing:.14em;color:var(--gold);margin:0 0 6px}
+.s-parties .p{background:var(--bg);border-radius:12px;padding:14px 16px;min-height:96px}
+.s-parties b{font-size:14px}
+table.s-t{width:100%;border-collapse:collapse;margin-top:30px}
+.s-t th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);text-align:left;padding:0 8px 8px;border-bottom:2px solid #111}
+.s-t th.r,.s-t td.r{text-align:right;white-space:nowrap}
+.s-t td{padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.s-t td small{display:block;color:var(--mute);font-size:11.5px;margin-top:2px}
+.s-tot{margin-left:auto;width:300px;margin-top:16px}
+.s-tot div{display:flex;justify-content:space-between;padding:6px 8px}
+.s-tot .g{background:#111;color:var(--gold-l);border-radius:10px;padding:12px 14px;font-size:17px;font-weight:700;margin-top:6px}
+.s-tva{text-align:right;color:var(--mute);font-size:11px;margin-top:6px}
+.s-cond{margin-top:30px;display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+.s-cond h3{font-size:10px;letter-spacing:.14em;color:var(--gold);margin:0 0 8px}
+.s-cond ul{margin:0;padding-left:16px}
+.s-cond li{margin:2px 0}
+.s-sign{border:1px dashed #bdb5a6;border-radius:12px;padding:12px 14px;min-height:120px;color:var(--mute);font-size:12px}
+.s-foot{margin-top:auto;padding-top:26px;border-top:1px solid var(--line);color:var(--mute);font-size:10.5px;text-align:center}
+
+@page{size:A4;margin:0}
+@media print{
+  html,body{background:#fff}
+  .wrap>*:not(.sheet-wrap),.bar{display:none!important}
+  .wrap{padding:0;max-width:none}
+  .sheet-wrap{margin:0;overflow:visible}
+  .sheet{box-shadow:none;margin:0;width:210mm;min-height:297mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Devis</h1>
+  <p class="lead">Les prix viennent directement de ta page Tarifs.</p>
+
+  <details class="box" id="me-box">
+    <summary>Mes infos (une seule fois, gardées sur ce téléphone)</summary>
+    <div style="margin-top:14px" class="row">
+      <div><label class="f" for="me-name">Nom et prénom</label><input id="me-name" data-me placeholder="Kévin Pierrette"></div>
+      <div><label class="f" for="me-addr">Adresse</label><input id="me-addr" data-me placeholder="Rue, code postal, commune"></div>
+      <div><label class="f" for="me-tel">Téléphone</label><input id="me-tel" data-me placeholder="0696 17 47 32"></div>
+      <div><label class="f" for="me-mail">E-mail</label><input id="me-mail" data-me type="email" placeholder="contact@phone-island.com"></div>
+      <div><label class="f" for="me-tva">Mention TVA</label><input id="me-tva" data-me></div>
+    </div>
+  </details>
+
+  <div class="box">
+    <h2>Client</h2>
+    <div class="row">
+      <div><label class="f" for="c-name">Nom</label><input id="c-name" placeholder="ex. Mme Joseph"></div>
+      <div><label class="f" for="c-tel">Téléphone (WhatsApp)</label><input id="c-tel" inputmode="tel" placeholder="0696 …"></div>
+    </div>
+    <div style="margin-top:10px"><label class="f" for="c-town">Intervention</label><select id="c-town"></select></div>
+  </div>
+
+  <div class="box">
+    <h2>Réparations</h2>
+    <div class="row3">
+      <div><label class="f" for="p-dev">Appareil</label><select id="p-dev"></select></div>
+      <div><label class="f" for="p-model">Modèle</label><select id="p-model"></select></div>
+      <div><label class="f" for="p-rep">Réparation</label><select id="p-rep"></select></div>
+    </div>
+    <div class="btns"><button class="btn dark" id="add">Ajouter au devis</button><button class="btn sm" id="add-free">+ Ligne libre</button></div>
+    <div class="lines" id="lines"></div>
+    <div class="row" style="margin-top:12px">
+      <div><label class="f" for="d-remise">Remise (€)</label><input id="d-remise" inputmode="decimal" placeholder="0"></div>
+      <div><label class="f" for="d-note">Note sur le devis (facultatif)</label><input id="d-note" placeholder="ex. Pièce commandée sous 3 jours"></div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Devis</h2>
+    <div class="row3">
+      <div><label class="f" for="d-no">Numéro</label><input id="d-no"></div>
+      <div><label class="f" for="d-date">Date</label><input id="d-date" type="date"></div>
+      <div><label class="f" for="d-valid">Valable (jours)</label><input id="d-valid" inputmode="numeric" value="30"></div>
+    </div>
+    <p class="hint">« Enregistrer en PDF » ouvre l’impression : choisis « Enregistrer en PDF » (sur iPhone : bouton Partager, puis Enregistrer dans Fichiers).</p>
+  </div>
+
+  <div class="sheet-wrap"><div class="sheet" id="sheet">
+    <div class="s-head">
+      <div class="s-brand"><img src="assets/embleme-or-192.webp" alt=""><div><b>Phone Island</b><span>Réparation de smartphones à domicile · Martinique</span></div></div>
+      <div class="s-title"><h2>DEVIS</h2><div class="no" id="o-no"></div><div id="o-date"></div><div id="o-valid"></div></div>
+    </div>
+    <div class="s-parties">
+      <div><h3>ÉMETTEUR</h3><div class="p" id="o-me"></div></div>
+      <div><h3>CLIENT</h3><div class="p" id="o-cl"></div></div>
+    </div>
+    <table class="s-t"><thead><tr><th>Désignation</th><th class="r">Qté</th><th class="r">Prix unitaire</th><th class="r">Total</th></tr></thead><tbody id="o-lines"></tbody></table>
+    <div class="s-tot" id="o-tot"></div>
+    <div class="s-tva" id="o-tva"></div>
+    <div class="s-cond">
+      <div><h3>CONDITIONS</h3><ul>
+        <li>Pièce et main-d’œuvre comprises, diagnostic gratuit.</li>
+        <li>Garantie Phone Island de 2 mois sur la réparation.</li>
+        <li>Paiement par carte (lien de paiement envoyé sur WhatsApp) ou en espèces, à la remise de l’appareil.</li>
+        <li id="o-validli"></li>
+        <li id="o-note" hidden></li>
+      </ul></div>
+      <div><h3>BON POUR ACCORD</h3><div class="s-sign">Date et signature du client, précédées de la mention « Bon pour accord »</div></div>
+    </div>
+    <div class="s-foot" id="o-foot"></div>
+  </div></div>
+</div>
+
+<div class="bar">
+  <span class="total-live" id="live"></span>
+  <button class="btn dark" id="pdf">Enregistrer en PDF</button>
+  <button class="btn wa" id="wa">Envoyer sur WhatsApp</button>
+  <button class="btn" id="new">Nouveau devis</button>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  };
+  var eur = function (n) { return (Math.round(n * 100) / 100).toLocaleString('fr-FR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €'; };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+
+  /* ---------- prices: read from the site's own booking page, so the quote follows the price list ---------- */
+  function grab(src, name) {                       // the literal after « var NAME = », brackets matched, strings skipped
+    var i = src.indexOf('var ' + name + ' = '); if (i < 0) return null;
+    i = src.indexOf('=', i) + 1; while (/\s/.test(src[i])) i++;
+    var open = src[i], close = open === '{' ? '}' : ']', depth = 0, q = null;
+    for (var j = i; j < src.length; j++) {
+      var c = src[j];
+      if (q) { if (c === '\\') j++; else if (c === q) q = null; continue; }
+      if (c === '"' || c === "'") q = c;
+      else if (c === open) depth++;
+      else if (c === close && --depth === 0) return (new Function('return ' + src.slice(i, j + 1)))();
+    }
+    return null;
+  }
+  var KIND = { c: 'Châssis d’origine Apple, neuf', cu: 'Châssis d’origine Apple, d’occasion', eo: 'Écran d’origine Apple',
+               bo: 'Batterie d’origine Apple', b: 'Batterie compatible', v: 'Vitre arrière', f: 'Fenêtre arrière' };
+  var D = { iphone: null };
+  fetch('rendez-vous.html', { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (src) {
+    var DATA = grab(src, 'DATA'), DEVS = grab(src, 'DEVS');
+    D.ZONE = grab(src, 'ZONE_OF') || {}; D.FEES = (grab(src, 'ZINFO') || []).map(function (z) { return parseFloat(z.fee); });
+    var PARTS = grab(src, 'PARTS') || [], MAIN = grab(src, 'MAIN') || [], CARE = grab(src, 'IPHONE_CARE') || [], LCD = DATA.lcd || [];
+    D.iphone = { name: 'iPhone', gens: DATA.gens, reps: function (m) {
+      var p = DATA.prices[m] || {}, out = [];
+      MAIN.forEach(function (k) { if (k[0] in p) out.push({ label: k[1], price: p[k[0]], detail: k[0] === 'e' ? (LCD.indexOf(m) >= 0 ? 'Écran LCD compatible' : 'Écran Soft OLED') : KIND[k[0]] || '' }); });
+      (p.s || []).forEach(function (v, i) { if (PARTS[i]) out.push({ label: PARTS[i], price: v, detail: '' }); });
+      CARE.forEach(function (k) { if (k[0] in p) out.push({ label: k[1], price: p[k[0]], detail: '' }); });
+      return out; } };
+    Object.keys(DEVS).forEach(function (k) {
+      var d = DEVS[k];
+      D[k] = { name: d.name, gens: d.gens, reps: function (m) {
+        var p = d.prices[m] || {}, subs = (d.subs || {})[m] || {}, out = [];
+        (d.main || []).concat(d.care || []).forEach(function (r) { if (r[0] in p) out.push({ label: r[1], price: p[r[0]], detail: subs[r[0]] || '' }); });
+        return out; } };
+    });
+    fillDevs(); fillTowns(); restore(); render();
+  }).catch(function () { $('lines').innerHTML = '<p class="hint">Impossible de lire les tarifs du site. Recharge la page.</p>'; });
+
+  /* ---------- the form ---------- */
+  function opt(v, t, sel) { return '<option value="' + esc(v) + '"' + (sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }
+  function fillDevs() {
+    $('p-dev').innerHTML = Object.keys(D).filter(function (k) { return D[k] && D[k].gens; }).map(function (k) { return opt(k, D[k].name); }).join('');
+    fillModels();
+  }
+  function fillModels() {
+    var d = D[$('p-dev').value];
+    $('p-model').innerHTML = d.gens.map(function (g) { return '<optgroup label="' + esc(g[0]) + '">' + g[1].map(function (m) { return opt(m, m); }).join('') + '</optgroup>'; }).join('');
+    fillReps();
+  }
+  function fillReps() {
+    var d = D[$('p-dev').value], reps = d.reps($('p-model').value);
+    $('p-rep').innerHTML = reps.map(function (r, i) { return opt(i, r.label + ' — ' + (r.price == null ? 'sur devis' : (typeof r.price === 'number' ? eur(r.price) : r.price))); }).join('');
+  }
+  function fullName(dev, m) {
+    if (dev === 'iphone') return 'iPhone ' + m;
+    if (dev === 'samsung') return 'Galaxy ' + m;
+    if (dev === 'galaxytab') return 'Galaxy Tab ' + m;
+    if (dev === 'ipad') return /^(Air|mini|Pro)/.test(m) ? 'iPad ' + m : 'iPad ' + m;
+    if (dev === 'xiaomi') return /^Note /.test(m) ? 'Redmi ' + m : /^Pad /.test(m) ? 'Xiaomi ' + m : m;
+    if (dev === 'switch' || dev === 'mac' || dev === 'ps5') return m;
+    return m;
+  }
+  function fillTowns() {
+    var names = Object.keys(D.ZONE).sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+    $('c-town').innerHTML = opt('', 'Le client vient à moi (sans déplacement)') + names.map(function (n) { return opt(n, 'Chez le client : ' + n + ' (' + eur(D.FEES[D.ZONE[n]]) + ')'); }).join('');
+  }
+  $('p-dev').addEventListener('change', fillModels);
+  $('p-model').addEventListener('change', fillReps);
+
+  var lines = [];
+  $('add').addEventListener('click', function () {
+    var dev = $('p-dev').value, m = $('p-model').value, r = D[dev].reps(m)[+$('p-rep').value];
+    if (!r) return;
+    lines.push({ t: r.label + ' — ' + fullName(dev, m), d: [r.detail, 'pièce et main-d’œuvre comprises'].filter(Boolean).join(' · '), q: 1, p: typeof r.price === 'number' ? r.price : '' });
+    drawLines(); render();
+  });
+  $('add-free').addEventListener('click', function () { lines.push({ t: '', d: '', q: 1, p: '' }); drawLines(); render(); var ins = $('lines').querySelectorAll('[data-k="t"]'); if (ins.length) ins[ins.length - 1].focus(); });
+  function drawLines() {
+    $('lines').innerHTML = lines.map(function (l, i) {
+      return '<div class="ln"><input data-i="' + i + '" data-k="t" value="' + esc(l.t) + '" placeholder="Désignation">' +
+        '<input data-i="' + i + '" data-k="q" inputmode="numeric" value="' + esc(l.q) + '" aria-label="Quantité">' +
+        '<input data-i="' + i + '" data-k="p" inputmode="decimal" value="' + esc(l.p) + '" placeholder="Prix €" aria-label="Prix unitaire">' +
+        '<button class="x" data-del="' + i + '" aria-label="Retirer">×</button></div>';
+    }).join('');
+  }
+  $('lines').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-i'), k = e.target.getAttribute('data-k'); if (i === null) return;
+    lines[+i][k] = e.target.value; render();
+  });
+  $('lines').addEventListener('click', function (e) { var i = e.target.getAttribute('data-del'); if (i === null) return; lines.splice(+i, 1); drawLines(); render(); });
+  var num = function (v) { var n = parseFloat(String(v).replace(',', '.').replace(/[^\d.]/g, '')); return isNaN(n) ? 0 : n; };
+
+  /* ---------- number, date, my details ---------- */
+  var ME = { 'me-name': 'Kévin Pierrette', 'me-addr': '', 'me-tel': '0696 17 47 32', 'me-mail': '', 'me-tva': 'TVA non applicable, art. 293 B du CGI' };
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function nextNo() { var d = new Date(), n = store.get('pi-devis-n', 0) + 1; return 'D' + d.getFullYear() + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('00' + n).slice(-3); }
+  function restore() {
+    var me = store.get('pi-devis-me', {});
+    Object.keys(ME).forEach(function (k) { $(k).value = me[k] != null ? me[k] : ME[k]; });
+    var cur = store.get('pi-devis-cur', null);
+    if (cur) { lines = cur.lines || []; ['c-name', 'c-tel', 'c-town', 'd-remise', 'd-note', 'd-no', 'd-date', 'd-valid'].forEach(function (k) { if (cur[k] != null) $(k).value = cur[k]; }); }
+    if (!$('d-no').value) $('d-no').value = nextNo();
+    if (!$('d-date').value) $('d-date').value = today();
+    drawLines();
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.hasAttribute('data-me')) { var me = {}; Object.keys(ME).forEach(function (k) { me[k] = $(k).value; }); store.set('pi-devis-me', me); }
+    if (e.target.closest('.wrap')) render();
+  });
+  document.addEventListener('change', function (e) { if (e.target.closest('.wrap')) render(); });
+
+  /* ---------- the quote ---------- */
+  function fr(iso) { if (!iso) return ''; var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
+  function addDays(iso, n) { var p = iso.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + n); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+  function all() {
+    var out = lines.map(function (l) { return { t: l.t, d: l.d, q: num(l.q) || 1, p: num(l.p) }; });
+    var town = $('c-town').value;
+    if (town) out.push({ t: 'Déplacement à domicile — ' + town, d: 'aller et retour', q: 1, p: D.FEES[D.ZONE[town]] || 0 });
+    return out;
+  }
+  function render() {
+    if (!D.ZONE) return;
+    var L = all(), sub = L.reduce(function (s, l) { return s + l.q * l.p; }, 0), rem = num($('d-remise').value), tot = Math.max(0, sub - rem);
+    var v = function (id) { return esc($(id).value.trim()); };
+    $('o-no').textContent = 'N° ' + $('d-no').value;
+    $('o-date').textContent = 'Date : ' + fr($('d-date').value);
+    var days = parseInt($('d-valid').value, 10) || 30;
+    $('o-valid').textContent = 'Valable jusqu’au ' + addDays($('d-date').value || today(), days);
+    $('o-validli').textContent = 'Devis gratuit, valable ' + days + ' jours.';
+    $('o-me').innerHTML = '<b>' + (v('me-name') || 'Nom Prénom') + ' EI</b><br>Phone Island<br>' +
+      (v('me-addr') ? v('me-addr') + '<br>' : '') +
+      (v('me-tel') ? 'Tél. ' + v('me-tel') : '') + (v('me-mail') ? '<br>' + v('me-mail') : '');
+    $('o-cl').innerHTML = (v('c-name') ? '<b>' + v('c-name') + '</b>' : '<span style="color:#9a948a">Nom du client</span>') +
+      (v('c-tel') ? '<br>Tél. ' + v('c-tel') : '') + '<br>' + ($('c-town').value ? 'Intervention à domicile : ' + esc($('c-town').value) : 'Intervention : le client se déplace');
+    $('o-lines').innerHTML = L.length ? L.map(function (l) {
+      return '<tr><td><b>' + esc(l.t || '—') + '</b>' + (l.d ? '<small>' + esc(l.d) + '</small>' : '') + '</td><td class="r">' + l.q + '</td><td class="r">' + eur(l.p) + '</td><td class="r">' + eur(l.q * l.p) + '</td></tr>';
+    }).join('') : '<tr><td colspan="4" style="color:#9a948a">Ajoute une réparation.</td></tr>';
+    $('o-tot').innerHTML = (rem ? '<div><span>Sous-total</span><span>' + eur(sub) + '</span></div><div><span>Remise</span><span>− ' + eur(rem) + '</span></div>' : '') +
+      '<div class="g"><span>Total à payer</span><span>' + eur(tot) + '</span></div>';
+    $('o-tva').textContent = $('me-tva').value;
+    var note = $('d-note').value.trim(); $('o-note').hidden = !note; $('o-note').textContent = note;
+    $('o-foot').textContent = 'Phone Island · ' + ($('me-name').value || '') + ' EI · phone-island.com';
+    $('live').textContent = eur(tot);
+    var cur = { lines: lines }; ['c-name', 'c-tel', 'c-town', 'd-remise', 'd-note', 'd-no', 'd-date', 'd-valid'].forEach(function (k) { cur[k] = $(k).value; });
+    store.set('pi-devis-cur', cur);
+    render.total = tot; render.lines = L;
+  }
+
+  /* ---------- actions ---------- */
+  function loadJS(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+  var libs = null;
+  $('pdf').addEventListener('click', function () {
+    var btn = $('pdf'), label = btn.textContent, name = 'Devis ' + $('d-no').value + ($('c-name').value ? ' ' + $('c-name').value.trim() : '');
+    if (btn.disabled) return; btn.disabled = true; btn.textContent = 'Préparation…';
+    libs = libs || loadJS('assets/devis/html2canvas.min.js').then(function () { return loadJS('assets/devis/jspdf.umd.min.js'); });
+    var sheet = $('sheet'), old = sheet.getAttribute('style') || '';
+    Promise.all([libs, document.fonts ? document.fonts.ready : 0]).then(function () {
+      sheet.style.width = '794px'; sheet.style.boxShadow = 'none';
+      return window.html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', logging: false, windowWidth: 1000 });
+    }).then(function (cv) {
+      sheet.setAttribute('style', old);
+      var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', compress: true }), w = 210, h = cv.height * w / cv.width;
+      if (h > 297) { h = 297; w = cv.width * h / cv.height; }
+      pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
+      pdf.save(name + '.pdf');
+    }).catch(function () {
+      sheet.setAttribute('style', old);
+      var t = document.title; document.title = name; window.print(); setTimeout(function () { document.title = t; }, 1000);
+    }).then(function () { btn.disabled = false; btn.textContent = label; });
+  });
+  $('wa').addEventListener('click', function () {
+    var L = render.lines || [];
+    var msg = 'Bonjour' + ($('c-name').value ? ' ' + $('c-name').value.trim() : '') + ', voici votre devis Phone Island (n° ' + $('d-no').value + ') :\n' +
+      L.map(function (l) { return '• ' + l.t + (l.q > 1 ? ' ×' + l.q : '') + ' : ' + eur(l.q * l.p); }).join('\n') +
+      (num($('d-remise').value) ? '\n• Remise : − ' + eur(num($('d-remise').value)) : '') +
+      '\nTotal : ' + eur(render.total || 0) + '\nPièce et main-d’œuvre comprises, garantie 2 mois.\nDevis valable ' + (parseInt($('d-valid').value, 10) || 30) + ' jours. Je vous envoie le PDF.';
+    var tel = $('c-tel').value.replace(/\D/g, '');
+    if (/^0\d{9}$/.test(tel)) tel = '596' + tel.slice(1);
+    window.open('https://wa.me/' + tel + '?text=' + encodeURIComponent(msg), '_blank');
+  });
+  $('new').addEventListener('click', function () {
+    var n = store.get('pi-devis-n', 0); store.set('pi-devis-n', n + 1);
+    lines = []; ['c-name', 'c-tel', 'd-remise', 'd-note'].forEach(function (k) { $(k).value = ''; }); $('c-town').value = '';
+    $('d-no').value = nextNo(); $('d-date').value = today(); drawLines(); render(); window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

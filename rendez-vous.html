@@ -628,6 +628,10 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
 .quote-go svg { width: 20px; height: 20px; margin-right: 8px; vertical-align: -4px; }
 .quote-go.is-off { opacity: .45; }
 #quote-print { display: none; }
+#quote-print.rendering { display: block; position: fixed; left: -10000px; top: 0; width: 794px; }
+#quote-print.rendering .qs { width: 794px; min-height: 1123px; }
+.model-back { display: inline-block; margin: 8px 2px 0; padding: 0; border: 0; background: none; color: #B8862F; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+
 @media print {
   html.printing-quote body > *:not(#quote-print) { display: none !important; }
   html.printing-quote #quote-print { display: block; }
@@ -656,7 +660,7 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
 .qs-tot .g { background: #111; color: #E2B662; border-radius: 10px; padding: 11px 14px; font-size: 16px; font-weight: 700; margin-top: 6px; }
 .qs-tva { text-align: right; color: #6E6A63; font-size: 10.5px; margin-top: 6px; }
 .qs-cond { margin-top: 28px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 22px; }
-.qs-cond ul { margin: 0; padding-left: 16px; } .qs-cond li { margin: 2px 0; }
+.qs-cond ul { margin: 0; padding: 0; list-style: none; } .qs-cond li { margin: 2px 0; padding-left: 14px; position: relative; } .qs-cond li::before { content: "•"; position: absolute; left: 2px; top: 0; }
 .qs-sign { border: 1px dashed #bdb5a6; border-radius: 12px; padding: 12px 14px; min-height: 110px; color: #6E6A63; font-size: 11.5px; }
 .qs-foot { margin-top: auto; padding-top: 22px; border-top: 1px solid #E7E1D6; color: #6E6A63; font-size: 10px; text-align: center; }
 </style>
@@ -1628,25 +1632,91 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
       '<div><h3>BON POUR ACCORD</h3><div class="qs-sign">Date et signature du client, précédées de la mention « Bon pour accord »</div></div></div>' +
       '<div class="qs-foot">Phone Island · 0696 17 47 32 · phone-island.com</div></div>';
   }
+  // v28: the quote is drawn in the page, then saved as a real PDF file (jsPDF and html2canvas, loaded only on this click);
+  // if they cannot load, the print window is the way out
+  function loadJS(src) { return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = ko; document.head.appendChild(s); }); }
+  var pdfLibs = null;
+  function libs() { return pdfLibs || (pdfLibs = loadJS('assets/devis/html2canvas.min.js').then(function () { return loadJS('assets/devis/jspdf.umd.min.js'); })); }
   $('quote-go').addEventListener('click', function () {
-    if ($('quote-go').classList.contains('is-off')) {
+    var btn = $('quote-go');
+    if (btn.classList.contains('is-off')) {
       if (!items().length) { $('multi-note').textContent = 'Choisissez d’abord une réparation.'; $('multi-note').hidden = false; $('f-repair').focus(); return; }
       $('wa-send').click(); return;             // the same nudge as WhatsApp: where the repair happens, the commune
     }
+    if (btn.getAttribute('aria-busy') === 'true') return;
     var box = $('quote-print');
     if (!box) { box = document.createElement('div'); box.id = 'quote-print'; document.body.appendChild(box); }
     box.innerHTML = quoteHTML();
-    var root = document.documentElement, title = document.title;
-    root.classList.add('printing-quote'); document.title = 'Devis Phone Island';
-    var done = function () { root.classList.remove('printing-quote'); document.title = title; window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done);
+    var label = btn.lastChild.textContent;
+    btn.setAttribute('aria-busy', 'true'); btn.lastChild.textContent = 'Préparation du devis…';
+    var end = function () { btn.removeAttribute('aria-busy'); btn.lastChild.textContent = label; box.classList.remove('rendering'); };
+    var fallback = function () {
+      end();
+      var root = document.documentElement, title = document.title;
+      root.classList.add('printing-quote'); document.title = 'Devis Phone Island';
+      var done = function () { root.classList.remove('printing-quote'); document.title = title; window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done); window.print();
+      setTimeout(function () { if (!window.matchMedia('print').matches) done(); }, 1500);
+    };
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
     var img = box.querySelector('img');
-    var go = function () { window.print(); setTimeout(function () { if (!window.matchMedia('print').matches) done(); }, 1500); };
-    if (img && !img.complete) { img.onload = img.onerror = go; } else go();
+    var imgReady = new Promise(function (ok) { if (!img || img.complete) ok(); else { img.onload = img.onerror = ok; } });
+    Promise.all([libs(), ready, imgReady]).then(function () {
+      box.classList.add('rendering');
+      var sheet = box.firstChild;
+      return window.html2canvas(sheet, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (cv) {
+        var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        var w = 210, h = cv.height * w / cv.width;
+        if (h > 297) { h = 297; w = cv.width * h / cv.height; }
+        pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', (210 - w) / 2, 0, w, h);
+        var no = (sheet.querySelector('.no') || {}).textContent || '';
+        pdf.save('Devis Phone Island ' + no.replace(/^N°\s*/, '') + '.pdf');
+        end();
+      });
+    }).catch(function (e) { if (window.console) console.warn('devis', e); fallback(); });
   });
+
+  /* v28 (owner, 2026-12-20): the model is chosen from a list, by device (the price list's models); « Autre modèle » lets one
+     type it. The text field #f-model stays the value the message, the carnet and the quote read */
+  var MSEL = document.createElement('select'), MIN = $('f-model'), MLAB = document.querySelector('label[for="f-model"]'), MBACK = document.createElement('button');
+  MSEL.className = 'fl-input'; MSEL.id = 'f-model-sel'; MIN.parentNode.insertBefore(MSEL, MIN);
+  MBACK.type = 'button'; MBACK.className = 'model-back'; MBACK.textContent = 'Choisir dans la liste'; MBACK.hidden = true; MIN.parentNode.appendChild(MBACK);
+  var mDev = null;
+  function modelList(device) {
+    if (device === 'iPhone') return DATA.gens.map(function (g) { return ['iPhone ' + g[0], g[1].map(function (m) { return [m, 'iPhone ' + m]; })]; });
+    var k = Object.keys(DEVS).filter(function (x) { return x !== 'iphone' && DEVS[x].device === device; })[0];
+    if (!k) return null;
+    return DEVS[k].gens.map(function (g) { return [g[0], g[1].map(function (m) { var v = formModel(k, m); return [v, v]; })]; });
+  }
+  function hasModel(v) { v = v.toLowerCase(); return Array.prototype.some.call(MSEL.options, function (o) { return o.value && o.value !== '__other' && o.value.toLowerCase() === v; }); }
+  function typeMode(on) { MSEL.hidden = on; MIN.hidden = !on; MBACK.hidden = !on || !mList; if (MLAB) MLAB.htmlFor = on ? 'f-model' : 'f-model-sel'; }
+  var mList = null;
+  function modelUI() {
+    var dev = $('f-device').value;
+    if (dev !== mDev) {
+      mDev = dev; mList = modelList(dev);
+      if (mList) {
+        var h = '<option value="">Choisir</option>';
+        mList.forEach(function (g) { h += '<optgroup label="' + g[0].replace(/"/g, '&quot;') + '">' + g[1].map(function (m) { return '<option value="' + m[0].replace(/"/g, '&quot;') + '">' + m[1].replace(/</g, '&lt;') + '</option>'; }).join('') + '</optgroup>'; });
+        MSEL.innerHTML = h + '<option value="__other">Autre modèle (je l’écris)</option>';
+        if (MIN.value.trim() && !hasModel(MIN.value.trim())) MIN.value = '';      // another device: its model goes
+      }
+    }
+    if (!mList) { typeMode(true); return; }
+    var v = MIN.value.trim();
+    if (!v) { if (MSEL.value !== '__other') { MSEL.value = ''; typeMode(false); } return; }
+    var hit = Array.prototype.filter.call(MSEL.options, function (o) { return o.value && o.value !== '__other' && o.value.toLowerCase() === v.toLowerCase(); })[0];
+    if (hit) { MSEL.value = hit.value; typeMode(false); } else { MSEL.value = '__other'; typeMode(true); }
+  }
+  MSEL.addEventListener('change', function () {
+    if (MSEL.value === '__other') { MIN.value = ''; typeMode(true); build(); MIN.focus(); return; }
+    MIN.value = MSEL.value; build();
+  });
+  MBACK.addEventListener('click', function () { MIN.value = ''; MSEL.value = ''; typeMode(false); build(); MSEL.focus(); });
 
   var lastMsg = '';
   function build() {
+    modelUI();
     var device = $('f-device').value, model = $('f-model').value.trim(), repair = $('f-repair').value,
         town = $('f-town').value, date = frDate($('f-date').value), slot = $('f-slot').value,
         name = $('f-name').value.trim(), notes = $('f-notes').value.trim();
