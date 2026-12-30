@@ -799,6 +799,7 @@ html.qm-open { overflow: hidden; }
           <div class="fl full">
             <select class="fl-input" id="f-repair">
               <option value="">Choisir</option>
+              <option value="Diagnostic">Diagnostic (gratuit)</option>
               <optgroup label="Écran et boîtier">
                 <option>Écran</option><option>Écran d’origine</option><option>Écran compatible</option><option>Vitre tactile</option><option>Écran LCD</option>
                 <option>Châssis</option><option>Châssis d’occasion</option><option>Vitre arrière</option><option>Fenêtre arrière</option>
@@ -1008,7 +1009,7 @@ html.qm-open { overflow: hidden; }
   var all = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   var waLink = function (t) { return 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : ''); };
-  var euro = function (v) { return v + ' €'; };
+  var euro = function (v) { return v === 0 ? 'Gratuit' : v + ' €'; };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
   var CHEVRON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>';
   function iphone(m) { return m === 'Air' ? 'iPhone Air' : m === 'SE 2022' ? 'iPhone SE (2022)' : 'iPhone ' + m; }
@@ -1555,13 +1556,14 @@ html.qm-open { overflow: hidden; }
     var pr = hit ? d.prices[hit[1]] : null;
     if (pr && pr.sp && pr.sp.some(function (x) { return x[0] === repair; })) return o.keys.indexOf('sp') > -1 || !!o.all;
     // a service or an unknown fault (the « Entretien » and « Autre » choices of the form): no part to order
-    if (['Nettoyage', 'Désoxydation', 'Transfert de données', 'Récupération du compte iCloud', 'Récupération du compte Google', 'Autre panne', 'Autre / je ne sais pas'].indexOf(repair) > -1 ||
+    if (['Diagnostic', 'Nettoyage', 'Désoxydation', 'Transfert de données', 'Récupération du compte iCloud', 'Récupération du compte Google', 'Autre panne', 'Autre / je ne sais pas'].indexOf(repair) > -1 ||
         (d.care || []).some(function (c) { return c[1] === repair; }) || CARE[device + '|' + repair] != null) return false;
     if (o.all) return true;                     // any part of it (a repair of the list without a price on this device)
     return /^(Écran|Vitre tactile)/.test(repair) && o.keys.some(function (x) { return x === 'e' || x === 't' || x === 'l'; });
   }
   // the model's own price first (désoxydation: 25, 35 or 55 € by iPhone), else the « Entretien » list (« à partir de 35 € »)
   function shownPrice(device, model, repair) {
+    if (repair === 'Diagnostic') return 0;   // v31 (owner, 2026-12-30): the diagnosis, free, can be asked for on its own
     var v = modelPrice(device, model, repair);
     if (v !== undefined) return v;
     return CARE[device + '|' + repair] != null ? CARE[device + '|' + repair] : null;
@@ -1637,7 +1639,7 @@ html.qm-open { overflow: hidden; }
 
   /* v28: the quote, made in the visitor's browser from the site's prices, saved as a PDF through the print window */
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function eur2(n) { return n.toLocaleString('fr-FR') + ' €'; }
+  function eur2(n) { return n === 0 ? 'Gratuit' : n.toLocaleString('fr-FR') + ' €'; }
   function quoteHTML() {
     var its = items(), placeEl = document.querySelector('input[name="place"]:checked'), place = placeEl ? placeEl.value : '';
     var town = $('f-town').value, zi = town ? ZONE_OF[town] : null, fee = place === 'home' && zi != null ? parseFloat(ZINFO[zi].fee) : 0;
@@ -1646,7 +1648,7 @@ html.qm-open { overflow: hidden; }
     var no = 'W' + now.getFullYear() + two(now.getMonth() + 1) + two(now.getDate()) + '-' + sum(lastMsg).slice(0, 4).toUpperCase();
     var rows = its.map(function (it) {
       var v = shownPrice(it.device, it.model, it.repair), n = typeof v === 'number';
-      return '<tr><td><b>' + esc(partName(it.device, it.model, it.repair)) + '</b><small>' + esc(phoneOf(it.device, it.model)) + ' · pièce et main-d’œuvre comprises' +
+      return '<tr><td><b>' + esc(partName(it.device, it.model, it.repair)) + '</b><small>' + esc(phoneOf(it.device, it.model)) + (it.repair === 'Diagnostic' ? ' · recherche de la panne' : ' · pièce et main-d’œuvre comprises') +
         (onOrder(it.device, it.model, it.repair) ? ' · pièce sur commande' : '') + '</small></td><td class="r">1</td><td class="r">' + (n ? eur2(v) : 'sur devis') + '</td><td class="r">' + (n ? eur2(v) : '—') + '</td></tr>';
     });
     if (fee) rows.push('<tr><td><b>Déplacement à domicile</b><small>' + esc(town) + ', aller et retour</small></td><td class="r">1</td><td class="r">' + eur2(fee) + '</td><td class="r">' + eur2(fee) + '</td></tr>');
