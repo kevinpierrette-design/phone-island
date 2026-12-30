@@ -580,16 +580,49 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .38), inset 0 0 0 3px rgba(0, 0, 0, .55), 0 30px 46px -26px rgba(27, 20, 13, .55);
   transition: width .7s var(--ease-out), height .7s var(--ease-out), border-radius .7s var(--ease-out), opacity .45s var(--ease-out), transform .7s var(--ease-out); }
 .pz-screen { position: absolute; inset: 2.5%; overflow: hidden; border-radius: 12% / 6%;
-  background: radial-gradient(140% 70% at 50% 120%, rgba(226, 182, 98, .5) 0%, rgba(160, 112, 60, .32) 40%, rgba(40, 27, 16, 0) 72%), linear-gradient(180deg, #120c07, #2a1c10);
+  background: #060606;
   transition: top .7s var(--ease-out), right .7s var(--ease-out), bottom .7s var(--ease-out), left .7s var(--ease-out), border-radius .7s var(--ease-out); }
 .pz-screen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(118deg, rgba(255, 255, 255, .12) 0 22%, rgba(255, 255, 255, 0) 38%); }
-.pz-time { position: absolute; left: 0; right: 0; top: 17%; color: rgba(245, 241, 234, .95); font-weight: 600; line-height: 1; letter-spacing: -.03em; text-align: center; font-variant-numeric: tabular-nums; transition: font-size .7s var(--ease-out), top .7s var(--ease-out); }
+.pz-time { position: absolute; left: 0; right: 0; top: 7.5%; display: grid; justify-items: center; color: #f3ebdd; font-weight: 600; line-height: 1; letter-spacing: -.035em; text-align: center; font-variant-numeric: tabular-nums; transition: font-size .7s var(--ease-out), top .7s var(--ease-out); }
+/* v31 (owner, 2026-12-29): the drawn device wakes as the phone of the home page does. Its screen is off until a model is
+   chosen; then the lock screen lights up (the padlock, the date, the time, the palms of Phone Island at the bottom) and
+   the notification comes down: « Réparation terminée ». Again with each model. The sizes follow the screen (cqw). */
+.pz-screen { container-type: inline-size; }
+.pz-lock { position: absolute; inset: 0; background: #000; opacity: 0; transform: scale(1.05); transition: opacity .9s var(--ease-out), transform 1.2s var(--ease-out); }
+.pz-phone.awake .pz-lock { opacity: 1; transform: none; }
+.pz-padlock { width: .25em; height: auto; margin-bottom: .1em; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.pz-padlock rect { fill: currentColor; stroke: none; }
+.pz-date { margin-bottom: .05em; font-size: .21em; font-weight: 500; letter-spacing: 0; opacity: .82; white-space: nowrap; }
+.pz-date::first-letter { text-transform: uppercase; }
+.pz-notif { --nw: 90cqw; position: absolute; left: 50%; top: 36%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: calc(var(--nw) * .036);
+  width: var(--nw); padding: calc(var(--nw) * .04); border-radius: calc(var(--nw) * .076); background: rgba(52, 49, 45, .96); color: #f3ebdd; text-align: left;
+  opacity: 0; transform: translate(-50%, -30%) scale(.96); transition: opacity .6s var(--ease-out), transform .8s var(--ease-out); }
+.pz-phone.notified .pz-notif { opacity: 1; transform: translate(-50%, 0); }
+.pz-notif-i { display: grid; place-items: center; width: calc(var(--nw) * .124); aspect-ratio: 1; border-radius: 27%; background: #000; box-shadow: inset 0 0 0 .5px rgba(243, 235, 221, .16); }
+.pz-notif-i img { width: 74%; height: auto; }
+.pz-notif-t { display: grid; font-size: calc(var(--nw) * .043); line-height: 1.24; letter-spacing: 0; }
+.pz-notif-t b { font-size: 1.1em; font-weight: 600; }
+.pz-notif-t span { opacity: .92; }
+.pz-logo { position: absolute; left: 50%; bottom: 8%; width: 58%; height: auto; transform: translateX(-50%); }
+.pz-bar { position: absolute; left: 32%; right: 32%; bottom: 1.4cqw; height: 1.15cqw; border-radius: 1cqw; background: rgba(243, 235, 221, .9); }
+.pz-phone[data-front="home"] .pz-bar, .pz-phone[data-shape="tablet"] .pz-bar, .pz-phone[data-shape="laptop"] .pz-bar, .pz-phone[data-shape="console"] .pz-bar { display: none; }
+.pz-phone[data-shape="tablet"] .pz-notif { --nw: 60cqw; }
+.pz-phone[data-shape="tablet"] .pz-logo { width: 40%; }
+.pz-phone[data-shape="laptop"] .pz-notif { --nw: 40cqw; top: 34%; }
+.pz-phone[data-shape="laptop"] .pz-logo { width: 22%; }
+.pz-phone[data-shape="console"] .pz-notif { --nw: 40cqw; top: 34%; }
+.pz-phone[data-shape="console"] .pz-logo { width: 16%; }
+.pz-phone[data-shape="tower"] .pz-lock { display: none; }
+.pz-phone.asleep .pz-lock { transform: none; transition: opacity .45s ease; }      /* the screen goes off: a quick fade */
+.pz-phone.asleep .pz-notif { transform: translate(-50%, 0); transition: opacity .3s ease; }
+.pz-phone.snap .pz-lock, .pz-phone.snap .pz-notif { transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .pz-lock, .pz-notif { transition: none; } }
 .pz-notch { position: absolute; left: 50%; top: 0; width: 0; height: 0; background: #070504; transform: translateX(-50%); transition: all .7s var(--ease-out); }
 .pz-home { position: absolute; left: 50%; bottom: 0; width: 0; height: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.3px rgba(255, 255, 255, .26); opacity: 0; transform: translateX(-50%); transition: all .7s var(--ease-out); }
 .pz-still, .pz-still * { transition: none !important; }
 .pz-phone[data-shape="tablet"] { background: linear-gradient(155deg, #b3ada6, #45403a 16%, #1d1915 46%, #120f0c 72%, #6a625a); }
 .pz-phone[data-shape="console"] { background: linear-gradient(165deg, #4a4a50, #1d1d20 46%, #131315 70%, #37373d); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), 0 26px 40px -24px rgba(27, 20, 13, .6); }
-.pz-phone[data-shape="console"] .pz-screen { background: linear-gradient(160deg, #15110d, #0a0806); }
+.pz-phone[data-shape="console"] .pz-screen { background: #060606; }
 /* the Mac (v23): the lid open, and under it the base, a little wider, seen from the front */
 .pz-phone[data-shape="laptop"] { background: linear-gradient(160deg, #8f877f, #3a332d 14%, #1a1511 46%, #110d0a 74%, #4f4740); }
 .pz-phone[data-shape="laptop"]::after { content: ""; position: absolute; left: -6.5%; right: -6.5%; top: 100%; height: 4.6%;
@@ -644,8 +677,10 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
   transition: box-shadow .4s var(--ease), transform .4s var(--ease); }
 .pz-tile:hover { box-shadow: var(--shadow-hi); transform: translateY(-2px); }
 .pz-tile.wide { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto 1fr auto auto; grid-template-areas: "ico txt price go"; align-items: center; }
-.pz-ico { grid-area: ico; width: 30px; height: 30px; color: var(--ink-2); }
-.pz-ico svg { width: 100%; height: 100%; }
+/* the icon of a repair (v31, owner 2026-12-30): the part itself, drawn in colour (« Pièces ») */
+#tarifs { --ico-s: 52px; --ico-hit: calc(var(--ico-s) + 10px); }
+.pz-ico { grid-area: ico; position: relative; width: var(--ico-s); height: var(--ico-s); color: var(--ink); }
+.pz-ico svg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
 .pz-go { grid-area: go; justify-self: end; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg-2); color: var(--ink); transition: background-color .3s; }
 .pz-go svg { width: 14px; height: 14px; }
 .pz-tile:hover .pz-go { background: var(--ink); color: var(--bg); }
@@ -691,14 +726,19 @@ html.search-open .dock { opacity: 0; pointer-events: none; }
 .pz-cell:hover { transform: translateY(-2px); }
 .pz-cell:hover > .pz-tile { transform: none; box-shadow: var(--shadow-hi); }
 /* over the icon of the tile: 44 px to touch, a small « i » on the icon's corner */
-.pz-info { position: absolute; top: 11px; left: 11px; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 12px;
+.pz-info { position: absolute; top: calc(18px + (var(--ico-s) - var(--ico-hit)) / 2); left: calc(18px + (var(--ico-s) - var(--ico-hit)) / 2);
+  width: var(--ico-hit); height: var(--ico-hit); padding: 0; border: 0; border-radius: 14px;
   background: transparent; cursor: pointer; transition: background-color .25s; }
-.pz-cell.wide .pz-info { top: 50%; margin-top: -22px; }
+.pz-cell.wide .pz-info { top: 50%; margin-top: calc(var(--ico-hit) / -2 + 1px); }
 .pz-info:hover { background: var(--bg-2); }
 .pz-info:focus-visible { outline: 2px solid var(--link); outline-offset: 0; }
-.pz-i { position: absolute; right: 3px; bottom: 3px; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
+.pz-i { position: absolute; right: calc((var(--ico-hit) - var(--ico-s)) / 2 - 5.5px); bottom: calc((var(--ico-hit) - var(--ico-s)) / 2 - 5.5px); display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%;
   background: var(--ink); color: var(--bg); font: 600 11px/1 Georgia, "Times New Roman", serif; font-style: italic; }
 .pz-info:hover .pz-i { background: var(--link); }
+.pz-i { box-shadow: 0 0 0 2px var(--card); }
+/* v31: nothing chosen yet — a line under the devices, then one where the prices will be */
+.pz-start { margin: calc(-1 * clamp(8px, 1.4vw, 20px)) auto 0; color: var(--ink-2); font-size: 1.0625rem; text-align: center; text-wrap: balance; }
+.pz-wait { padding: 22px 24px; border-radius: var(--r-l); background: var(--card); color: var(--ink-2); font-size: 1.0625rem; line-height: 1.4; text-align: center; }
 
 /* the window */
 .pinfo { width: min(480px, calc(100% - 32px)); max-width: none; max-height: min(86vh, 760px); padding: 0; border: 0; border-radius: var(--r-xl);
@@ -970,9 +1010,10 @@ html.qm-open { overflow: hidden; }
   </section>
 
   <section class="cfg-sec bg-2" id="tarifs" aria-label="Les prix">
+    <svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true" focusable="false"><defs><radialGradient id="pi-sh"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><linearGradient id="pi-glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a443d"/><stop offset=".36" stop-color="#1d1915"/><stop offset="1" stop-color="#0a0908"/></linearGradient><radialGradient id="pi-wall" cx=".5" cy="1.04" r="1.02"><stop offset="0" stop-color="#f3d590"/><stop offset=".2" stop-color="#d39a3c"/><stop offset=".42" stop-color="#7a4a1a"/><stop offset=".68" stop-color="#2a1c10"/><stop offset="1" stop-color="#100b07"/></radialGradient><radialGradient id="pi-wall2" cx=".5" cy="1.18" r=".95"><stop offset="0" stop-color="#f3d590"/><stop offset=".24" stop-color="#d39a3c"/><stop offset=".48" stop-color="#7a4a1a"/><stop offset=".74" stop-color="#2a1c10"/><stop offset="1" stop-color="#100b07"/></radialGradient><linearGradient id="pi-glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".55" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><linearGradient id="pi-metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a9acb2"/><stop offset=".18" stop-color="#eef0f2"/><stop offset=".46" stop-color="#c3c6cb"/><stop offset=".72" stop-color="#f6f7f8"/><stop offset="1" stop-color="#a2a5ab"/></linearGradient><linearGradient id="pi-metal-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f8f9"/><stop offset=".55" stop-color="#d0d3d7"/><stop offset="1" stop-color="#a8abb1"/></linearGradient><linearGradient id="pi-graphite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5a60"/><stop offset=".42" stop-color="#2d2d31"/><stop offset="1" stop-color="#1b1b1e"/></linearGradient><linearGradient id="pi-titan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6b6d73"/><stop offset=".45" stop-color="#46484d"/><stop offset="1" stop-color="#2c2d31"/></linearGradient><linearGradient id="pi-back" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffaf1"/><stop offset=".5" stop-color="#f1e5cf"/><stop offset="1" stop-color="#d9c6a2"/></linearGradient><linearGradient id="pi-clear" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6f8fa"/><stop offset=".6" stop-color="#e3e8ee"/><stop offset="1" stop-color="#d2d9e1"/></linearGradient><linearGradient id="pi-gold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d998"/><stop offset=".45" stop-color="#e2b662"/><stop offset="1" stop-color="#b3843a"/></linearGradient><linearGradient id="pi-drop" x1=".25" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#e6f3ff"/><stop offset=".45" stop-color="#9cc8ee"/><stop offset="1" stop-color="#4a86bd"/></linearGradient><linearGradient id="pi-disc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f4f6"/><stop offset=".22" stop-color="#cdd1d7"/><stop offset=".4" stop-color="#f2e0b8"/><stop offset=".52" stop-color="#ffffff"/><stop offset=".68" stop-color="#c6cad1"/><stop offset=".84" stop-color="#ecd5a4"/><stop offset="1" stop-color="#dde0e5"/></linearGradient><linearGradient id="pi-board" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b413d"/><stop offset="1" stop-color="#1f2421"/></linearGradient></defs></svg>
     <div class="wrap wrap-wide">
       <div class="chapters dtabs rv" role="tablist" aria-label="Type d’appareil" id="dtabs">
-        <button class="chap dtab" type="button" role="tab" id="tab-iphone" data-dev="iphone" aria-controls="panel-dev" aria-selected="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4.5" width="20" height="39" rx="5.2"/><rect x="20.6" y="8" width="6.8" height="2.4" rx="1.2"/></svg><span>iPhone</span></button>
+        <button class="chap dtab" type="button" role="tab" id="tab-iphone" data-dev="iphone" aria-controls="panel-dev" aria-selected="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4.5" width="20" height="39" rx="5.2"/><rect x="20.6" y="8" width="6.8" height="2.4" rx="1.2"/></svg><span>iPhone</span></button>
         <button class="chap dtab" type="button" role="tab" id="tab-samsung" data-dev="samsung" aria-controls="panel-dev" aria-selected="false" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4.5" width="20" height="39" rx="3.6"/><circle cx="24" cy="8.6" r="1.1"/></svg><span>Samsung</span></button>
         <button class="chap dtab" type="button" role="tab" id="tab-xiaomi" data-dev="xiaomi" aria-controls="panel-dev" aria-selected="false" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="14" y="4.5" width="20" height="39" rx="3.2"/><circle cx="24" cy="9" r="1.1"/><path d="M19.5 39.5h9"/></svg><span>Xiaomi</span></button>
         <button class="chap dtab" type="button" role="tab" id="tab-ipad" data-dev="ipad" aria-controls="panel-dev" aria-selected="false" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8.5" y="5.5" width="31" height="37" rx="4.2"/><rect x="11.5" y="8.5" width="25" height="31" rx="1.6"/></svg><span>iPad</span></button>
@@ -982,11 +1023,12 @@ html.qm-open { overflow: hidden; }
         <button class="chap dtab" type="button" role="tab" id="tab-ps5" data-dev="ps5" aria-controls="panel-dev" aria-selected="false" tabindex="-1"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15 14h18c4.3 0 7.1 2.4 8.3 6.7l3 10.8c1.1 4.2-1.3 7.5-4.9 7.5-2.4 0-4-1.5-5.6-3.9l-2.1-3.1H16.3l-2.1 3.1c-1.6 2.4-3.2 3.9-5.6 3.9-3.6 0-6-3.3-4.9-7.5l3-10.8C7.9 16.4 10.7 14 15 14z"/><path d="M13 21.5v6M10 24.5h6"/><circle cx="35" cy="21.6" r="1.1"/><circle cx="32.2" cy="24.4" r="1.1"/><circle cx="37.8" cy="24.4" r="1.1"/><circle cx="35" cy="27.2" r="1.1"/></svg><span>PS5</span></button>
       </div>
 
-      <div class="pz cfg" id="panel-dev" role="tabpanel" aria-labelledby="tab-iphone">
+      <p class="pz-start" id="pz-start">Choisissez votre appareil pour voir les prix.</p>
+      <div class="pz cfg" id="panel-dev" role="tabpanel" aria-labelledby="tab-iphone" hidden>
         <aside class="cfg-side">
           <div class="pz-stage" id="pz-stage" data-shape="phone">
             <div class="pz-device" id="pz-device" aria-hidden="true">
-              <div class="pz-phone pz-still" id="pz-phone"><span class="pz-screen" id="pz-screen"><span class="pz-time wall-time-sm" id="pz-time">9:41</span></span><span class="pz-notch" id="pz-notch"></span><span class="pz-home" id="pz-home"></span><span class="pz-jc pz-jl" id="pz-jl"></span><span class="pz-jc pz-jr" id="pz-jr"></span></div>
+              <div class="pz-phone pz-still" id="pz-phone"><span class="pz-screen" id="pz-screen"><span class="pz-lock"><span class="pz-time" id="pz-time"><svg class="pz-padlock" viewBox="0 0 16 19" aria-hidden="true"><rect x="1.5" y="8.5" width="13" height="10" rx="2.4"/><path d="M4.6 8.5V6a3.4 3.4 0 0 1 6.8 0v2.5"/></svg><span class="pz-date wall-date"></span><span class="wall-time-sm">9:41</span></span><span class="pz-notif"><span class="pz-notif-i"><img src="assets/mark-96.webp" alt="" width="96" height="98"></span><span class="pz-notif-t"><b>Phone Island</b><span id="pz-notif-m">Réparation terminée. Votre téléphone est comme neuf.</span></span></span><img class="pz-logo" src="assets/logo-360.webp" alt="" width="360" height="440" decoding="async"><span class="pz-bar"></span></span></span><span class="pz-notch" id="pz-notch"></span><span class="pz-home" id="pz-home"></span><span class="pz-jc pz-jl" id="pz-jl"></span><span class="pz-jc pz-jr" id="pz-jr"></span></div>
               <svg class="pz-pad" id="pz-pad" viewBox="0 0 160 106">
                 <defs>
                   <linearGradient id="pad-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8f857c"/><stop offset=".18" stop-color="#3d3630"/><stop offset=".48" stop-color="#1b1612"/><stop offset=".76" stop-color="#110d0a"/><stop offset="1" stop-color="#5f564e"/></linearGradient>
@@ -1002,7 +1044,7 @@ html.qm-open { overflow: hidden; }
               </svg>
             </div>
             <div class="pz-id">
-              <p class="pz-model" id="pc-model" aria-live="polite">iPhone 15</p>
+              <p class="pz-model" id="pc-model" aria-live="polite">iPhone</p>
               <p class="pz-ref" id="pc-ref" hidden></p>
               <ul class="pz-incl"><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3l2.7 2.7 5.5-5.5"/></svg>Pièce et main-d’œuvre</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3l2.7 2.7 5.5-5.5"/></svg>Diagnostic gratuit</li><li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M8 12.3l2.7 2.7 5.5-5.5"/></svg>Réparation garantie 2&nbsp;mois</li></ul>
               <details class="pz-help"><summary>Je ne connais pas mon <span class="nw">modèle<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span></summary><p id="pz-help-text">Ouvrez Réglages, puis Général, puis Informations&nbsp;: le nom du modèle est écrit en haut.</p></details>
@@ -1012,22 +1054,23 @@ html.qm-open { overflow: hidden; }
         <div class="cfg-main">
           <div class="cfg-step pz-pick">
             <p class="cfg-t" id="gen-label">Génération</p>
-            <div class="rail" id="gens" role="radiogroup" aria-labelledby="gen-label"><label class="chip"><input type="radio" name="gen" value="0"><span>6, 7, 8, SE</span></label><label class="chip"><input type="radio" name="gen" value="1"><span>X, XS, XR</span></label><label class="chip"><input type="radio" name="gen" value="2"><span>11</span></label><label class="chip"><input type="radio" name="gen" value="3"><span>12</span></label><label class="chip"><input type="radio" name="gen" value="4"><span>13</span></label><label class="chip"><input type="radio" name="gen" value="5"><span>14</span></label><label class="chip"><input type="radio" name="gen" value="6" checked><span>15</span></label><label class="chip"><input type="radio" name="gen" value="7"><span>16</span></label><label class="chip"><input type="radio" name="gen" value="8"><span>17</span></label></div>
+            <div class="rail" id="gens" role="radiogroup" aria-labelledby="gen-label"><label class="chip"><input type="radio" name="gen" value="0"><span>6, 7, 8, SE</span></label><label class="chip"><input type="radio" name="gen" value="1"><span>X, XS, XR</span></label><label class="chip"><input type="radio" name="gen" value="2"><span>11</span></label><label class="chip"><input type="radio" name="gen" value="3"><span>12</span></label><label class="chip"><input type="radio" name="gen" value="4"><span>13</span></label><label class="chip"><input type="radio" name="gen" value="5"><span>14</span></label><label class="chip"><input type="radio" name="gen" value="6"><span>15</span></label><label class="chip"><input type="radio" name="gen" value="7"><span>16</span></label><label class="chip"><input type="radio" name="gen" value="8"><span>17</span></label></div>
           </div>
-          <div class="cfg-step">
+          <div class="cfg-step" id="model-step">
             <p class="cfg-t" id="model-label">Modèle</p>
-            <div class="seg" id="models" role="radiogroup" aria-labelledby="model-label"><span class="seg-thumb" id="seg-thumb" aria-hidden="true"></span><label class="seg-opt"><input type="radio" name="model" value="15" checked><span>15</span></label><label class="seg-opt"><input type="radio" name="model" value="15 Plus"><span>15 Plus</span></label><label class="seg-opt"><input type="radio" name="model" value="15 Pro"><span>15 Pro</span></label><label class="seg-opt"><input type="radio" name="model" value="15 Pro Max"><span>15 Pro Max</span></label></div>
+            <div class="seg" id="models" role="radiogroup" aria-labelledby="model-label"><span class="seg-thumb" id="seg-thumb" aria-hidden="true"></span></div>
           </div>
-          <div class="cfg-step pz-prices">
+          <p class="pz-wait" id="pz-wait">Choisissez votre modèle pour voir les prix.</p>
+          <div class="cfg-step pz-prices pz-out">
             <h2 class="cfg-t">Les plus demandées <span class="muted" id="pc-main-hint">Touchez une ou plusieurs réparations pour les réserver, son icône pour voir la pièce.</span></h2>
             <div class="pz-tiles" id="pc-main"><div class="pz-cell"><a class="pz-tile has-info" style="--k:0" href="#rendez-vous" aria-label="Écran, 160 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.6 6.4l1.9 3-1.7 2.5 2.7 3.2-.8 2.6"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Écran</span><span class="pz-sub">Soft OLED</span></span><span class="pz-price">160<small>€</small></span></a><button class="pz-info" type="button" data-part="ecran-soft-oled" aria-label="Voir la pièce : Écran Soft OLED"><span class="pz-i" aria-hidden="true">i</span></button></div><div class="pz-cell"><a class="pz-tile has-info" style="--k:1" href="#rendez-vous" aria-label="Écran d’origine, 330 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.6 6.4l1.9 3-1.7 2.5 2.7 3.2-.8 2.6"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Écran d’origine</span><span class="pz-sub">pièce Apple</span></span><span class="pz-price">330<small>€</small></span></a><button class="pz-info" type="button" data-part="ecran-origine" aria-label="Voir la pièce : Écran d’origine"><span class="pz-i" aria-hidden="true">i</span></button></div><div class="pz-cell"><a class="pz-tile has-info" style="--k:2" href="#rendez-vous" aria-label="Batterie, 80 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="16.5" height="10" rx="2.6"/><path d="M21.5 10.6v2.8M11.9 9l-2.4 3.3h3.1L10.2 15.6"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Batterie</span><span class="pz-sub">compatible</span></span><span class="pz-price">80<small>€</small></span></a><button class="pz-info" type="button" data-part="batterie-compatible" aria-label="Voir la pièce : Batterie compatible"><span class="pz-i" aria-hidden="true">i</span></button></div><div class="pz-cell"><a class="pz-tile has-info" style="--k:3" href="#rendez-vous" aria-label="Batterie d’origine, 130 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="7" width="16.5" height="10" rx="2.6"/><path d="M21.5 10.6v2.8M11.9 9l-2.4 3.3h3.1L10.2 15.6"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Batterie d’origine</span><span class="pz-sub">pièce Apple</span></span><span class="pz-price">130<small>€</small></span></a><button class="pz-info" type="button" data-part="batterie-origine" aria-label="Voir la pièce : Batterie d’origine"><span class="pz-i" aria-hidden="true">i</span></button></div><div class="pz-cell"><a class="pz-tile has-info" style="--k:4" href="#rendez-vous" aria-label="Châssis, 150 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="8.7" y="4.7" width="6.6" height="14.6" rx="1.2"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Châssis</span><span class="pz-sub">d’origine Apple, neuf</span></span><span class="pz-price">150<small>€</small></span></a><button class="pz-info" type="button" data-part="chassis-origine" aria-label="Voir la pièce : Châssis d’origine"><span class="pz-i" aria-hidden="true">i</span></button></div><div class="pz-cell"><a class="pz-tile has-info" style="--k:5" href="#rendez-vous" aria-label="Châssis d’occasion, 130 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="8.7" y="4.7" width="6.6" height="14.6" rx="1.2"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Châssis d’occasion</span><span class="pz-sub">d’origine Apple</span></span><span class="pz-price">130<small>€</small></span></a><button class="pz-info" type="button" data-part="chassis-occasion" aria-label="Voir la pièce : Châssis d’occasion"><span class="pz-i" aria-hidden="true">i</span></button></div><a class="pz-tile wide" style="--k:6" href="#rendez-vous" aria-label="Vitre arrière, 70 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="8.5" y="4.5" width="4.8" height="4.8" rx="1.4"/><circle cx="12" cy="14.2" r="1.3"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Vitre arrière</span></span><span class="pz-price">70<small>€</small></span></a></div>
           </div>
-          <div class="cfg-step pz-care" id="pc-care">
+          <div class="cfg-step pz-care pz-out" id="pc-care">
             <h2 class="cfg-t">Entretien <span class="muted" id="pc-care-note"></span></h2>
             <div class="pz-tiles" id="pc-care-list"><a class="pz-tile wide" style="--k:7" href="#rendez-vous" aria-label="Désoxydation, 55 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c3.5 4.2 5.8 7.6 5.8 10.4a5.8 5.8 0 0 1-11.6 0c0-2.8 2.3-6.2 5.8-10.4z"/><path d="M9.3 14.1a2.8 2.8 0 0 0 2.5 2.7"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Désoxydation</span><span class="pz-sub">après un contact avec l’eau</span></span><span class="pz-price">55<small>€</small></span></a><a class="pz-tile wide" style="--k:8" href="#rendez-vous" aria-label="Transfert de données, 55 euros"><span class="pz-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="5.5" height="15" rx="1.6"/><rect x="16" y="4.5" width="5.5" height="15" rx="1.6"/><path d="M9.8 10h4.4M12.7 8.5 14.2 10l-1.5 1.5"/><path d="M14.2 14H9.8M11.3 12.5 9.8 14l1.5 1.5"/></svg></span><span class="pz-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></span><span class="pz-txt"><span class="pz-name">Transfert de données</span><span class="pz-sub">de l’ancien téléphone au nouveau</span></span><span class="pz-price">55<small>€</small></span></a></div>
             <a class="more pz-care-all" href="entretien.html">Tout l’entretien et le nettoyage<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a>
           </div>
-          <div class="cfg-step">
+          <div class="cfg-step pz-out">
             <h2 class="cfg-t" id="pc-small-title">Petites pièces</h2>
             <ul class="pz-list" id="pc-small"><li><a class="pz-row" style="--k:9" href="#rendez-vous" aria-label="Caméra arrière, 120 euros"><span class="pz-n">Caméra arrière</span><span class="pz-v">120<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:10" href="#rendez-vous" aria-label="Caméra avant, 65 euros"><span class="pz-n">Caméra avant</span><span class="pz-v">65<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:11" href="#rendez-vous" aria-label="Haut-parleur du haut, 70 euros"><span class="pz-n">Haut-parleur du haut</span><span class="pz-v">70<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:12" href="#rendez-vous" aria-label="Haut-parleur du bas, 60 euros"><span class="pz-n">Haut-parleur du bas</span><span class="pz-v">60<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:13" href="#rendez-vous" aria-label="Connecteur de charge, 80 euros"><span class="pz-n">Connecteur de charge</span><span class="pz-v">80<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:14" href="#rendez-vous" aria-label="Bouton power, 65 euros"><span class="pz-n">Bouton power</span><span class="pz-v">65<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:15" href="#rendez-vous" aria-label="Boutons volume, 75 euros"><span class="pz-n">Boutons volume</span><span class="pz-v">75<small>€</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:16" href="#rendez-vous" aria-label="Micro, sur devis"><span class="pz-n">Micro</span><span class="pz-v pz-quote">Sur devis</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:17" href="#rendez-vous" aria-label="Vibreur, sur devis"><span class="pz-n">Vibreur</span><span class="pz-v pz-quote">Sur devis</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li><li><a class="pz-row" style="--k:18" href="#rendez-vous" aria-label="Tiroir SIM, sur devis"><span class="pz-n">Tiroir SIM</span><span class="pz-v pz-quote">Sur devis</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></a></li></ul>
           </div>
@@ -2213,40 +2256,26 @@ html.qm-open { overflow: hidden; }
          : dev === 'ps5' ? (m === 'DualSense' ? 'Manette DualSense' : m.replace(/^PS5 ?/, '')) : m;
   }
   function genOf(dev, m) { var g = DEVS[dev].gens; for (var i = 0; i < g.length; i++) if (g[i][1].indexOf(m) > -1) return i; return 0; }
-  var cur = 'iphone', state = {};
-  Object.keys(DEVS).forEach(function (k) { state[k] = { gen: genOf(k, DEVS[k].def), model: DEVS[k].def }; });
+  // v31 (owner, 2026-12-29): the page opens with nothing chosen; the visitor picks the device, its generation, its model
+  var cur = null, state = {};
+  Object.keys(DEVS).forEach(function (k) { state[k] = { gen: -1, model: null }; });
   var VAR = /^(\d+|XS|XR|X|Air|SE)/;
-  var ICON = {
-    e: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M10.6 6.4l1.9 3-1.7 2.5 2.7 3.2-.8 2.6"/>',
-    b: '<rect x="2.5" y="7" width="16.5" height="10" rx="2.6"/><path d="M21.5 10.6v2.8M11.9 9l-2.4 3.3h3.1L10.2 15.6"/>',
-    c: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="8.7" y="4.7" width="6.6" height="14.6" rx="1.2"/>',
-    v: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><rect x="8.5" y="4.5" width="4.8" height="4.8" rx="1.4"/><circle cx="12" cy="14.2" r="1.3"/>',
-    f: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M6.5 9.4h11"/><circle cx="9.4" cy="6" r=".9"/><circle cx="12.2" cy="6" r=".9"/>',
-    p: '<path d="M9 2.5v4M15 2.5v4"/><path d="M6.5 6.5h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 15.5v6"/>',
-    t: '<rect x="4" y="2.5" width="16" height="19" rx="2.2"/><path d="M10 6.5l2 2.8-1.5 2.2 2.6 3.1-.7 2.4"/>',
-    l: '<rect x="4" y="2.5" width="16" height="19" rx="2.2"/><rect x="6.4" y="4.9" width="11.2" height="14.2" rx=".8"/>',
-    o: '<path d="M14.6 3.3a4.6 4.6 0 0 0-5.5 6L3.4 15a2 2 0 0 0 2.8 2.8l5.7-5.7a4.6 4.6 0 0 0 6-5.5l-2.6 2.6-2.4-.4-.4-2.4z"/>',
-    sv: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><circle cx="9.6" cy="5.8" r="1"/><circle cx="9.6" cy="8.8" r="1"/><circle cx="9.6" cy="11.8" r="1"/>',
-    cons: '<rect x="1.5" y="6.5" width="21" height="11" rx="3"/><path d="M6.5 6.5v11M17.5 6.5v11"/><circle cx="4" cy="10" r=".9"/><circle cx="20" cy="14" r=".9"/>',
-    // the data transfer (v23): two phones, one arrow each way
-    x: '<rect x="2.5" y="4.5" width="5.5" height="15" rx="1.6"/><rect x="16" y="4.5" width="5.5" height="15" rx="1.6"/><path d="M9.8 10h4.4M12.7 8.5 14.2 10l-1.5 1.5"/><path d="M14.2 14H9.8M11.3 12.5 9.8 14l1.5 1.5"/>',
-    // désoxydation (a drop), and the PS5: cleaning, fan, power supply, disc drive, trigger
-    d: '<path d="M12 3.2c3.5 4.2 5.8 7.6 5.8 10.4a5.8 5.8 0 0 1-11.6 0c0-2.8 2.3-6.2 5.8-10.4z"/><path d="M9.3 14.1a2.8 2.8 0 0 0 2.5 2.7"/>',
-    n: '<path d="M10.5 3.5l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2L9 10.7 4.8 9.2 9 7.7z"/><path d="M17.6 13.6l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
-    h: '<path d="M3.5 8.5h17v4.4L18 15.5H6l-2.5-2.6z"/><path d="M7.5 11.6h9"/>',
-    fan: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.4"/><path d="M12 10.6c-.4-2.6.6-4.4 2.8-4.9 1.2 1.9.6 3.8-1.6 5.3"/><path d="M13.3 12.7c2.4.9 3.4 2.7 2.6 4.8-2.2 0-3.6-1.4-3.7-4"/><path d="M10.8 12.6c-1.9 1.7-4 1.9-5.4.3.9-2 2.9-2.7 5.2-1.7"/>',
-    alim: '<rect x="3.5" y="6" width="17" height="12" rx="2.4"/><path d="M12.9 8.4l-2.6 3.8h3.4l-2.6 3.6"/>',
-    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6.2a5.8 5.8 0 0 1 5.8 5.8"/>',
-    j: '<path d="M4.5 19.5h15"/><path d="M7 19.5c0-2.4 2.2-3.6 5-3.6s5 1.2 5 3.6"/><path d="M12 15.9V9.1"/><circle cx="12" cy="6.3" r="2.8"/>',
-    j2: '<path d="M2.5 19.5h19"/><path d="M3.6 19.5c0-1.9 1.6-2.8 3.6-2.8s3.6.9 3.6 2.8M13.2 19.5c0-1.9 1.6-2.8 3.6-2.8s3.6.9 3.6 2.8"/><path d="M7.2 16.7v-5.3M16.8 16.7v-5.3"/><circle cx="7.2" cy="9.2" r="2.1"/><circle cx="16.8" cy="9.2" r="2.1"/>',
-    g: '<path d="M3.5 20.5c0-5.2 3.8-9 8.5-9s8.5 3.8 8.5 9"/><path d="M5 10V6.2a2.2 2.2 0 0 1 4.4 0v3.4M14.6 9.6V6.2a2.2 2.2 0 0 1 4.4 0V10"/>',
-    // a MacBook's screen (v23)
-    mac: '<rect x="4" y="4.5" width="16" height="11" rx="1.6"/><path d="M2.5 18.5h19"/><path d="M11 6.8l1.5 2.4-1.3 1.9 2.1 2.5"/>'
-  };
-  function icon(dev, k) {
-    var key = dev === 'switch' && k === 'e' ? 'cons' : dev === 'mac' && k === 'e' ? 'mac' : dev === 'samsung' && k === 'v' ? 'sv'
-            : dev === 'galaxytab' && (k === 'e' || k === 'eo') ? 't' : k === 'ec' || k === 'eo' ? 'e' : k === 'bo' ? 'b' : k === 'cu' ? 'c' : k;
-    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICON[key] + '</svg>';
+  /* the icons of the repairs (v31, owner 2026-12-30): the part itself, drawn in colour (48 grid; its gradients in the
+     <svg> at the top of #tarifs) */
+  var ICON_A = {"e": "<ellipse cx=\"24\" cy=\"45.2\" rx=\"12.5\" ry=\"1.9\" fill=\"url(#pi-sh)\"/><g transform=\"translate(.5 0)\"><rect x=\"12.5\" y=\"3.5\" width=\"22\" height=\"39\" rx=\"5.6\" fill=\"url(#pi-glass)\"/><rect x=\"14.2\" y=\"5.2\" width=\"18.6\" height=\"35.6\" rx=\"4\" fill=\"url(#pi-wall)\"/><path d=\"M18.2 5.2h9.6L14.2 25V9.2a4 4 0 0 1 4-4z\" fill=\"url(#pi-glare)\"/><rect x=\"12.5\" y=\"3.5\" width=\"22\" height=\"39\" rx=\"5.6\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/><path d=\"M18 3.95h11\" fill=\"none\" stroke=\"rgba(255,255,255,.4)\" stroke-width=\"0.6\" stroke-linecap=\"round\"/></g>", "b": "<ellipse cx=\"24\" cy=\"38.8\" rx=\"17.5\" ry=\"2\" fill=\"url(#pi-sh)\"/><g transform=\"translate(4 0)\"><rect x=\"3.5\" y=\"12.5\" width=\"33\" height=\"23.5\" rx=\"3.6\" fill=\"url(#pi-graphite)\"/><rect x=\"4.1\" y=\"13.1\" width=\"31.8\" height=\"22.3\" rx=\"3\" fill=\"none\" stroke=\"rgba(255,255,255,.13)\" stroke-width=\".8\"/><rect x=\"7.5\" y=\"16.5\" width=\"20.5\" height=\"15.5\" rx=\"1.6\" fill=\"#f3ebdd\"/><path d=\"M19.4 18.4 14.2 25.3h3.6l-1.6 4.9 5.2-6.9h-3.6z\" fill=\"#c98a2e\"/><path d=\"M30.6 17.5v13.5\" stroke=\"rgba(255,255,255,.09)\" stroke-width=\"1.2\"/><rect x=\"3.5\" y=\"12.5\" width=\"33\" height=\"23.5\" rx=\"3.6\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/></g>", "c": "<ellipse cx=\"25.6\" cy=\"45.6\" rx=\"13.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><rect x=\"13.4\" y=\"4.4\" width=\"24\" height=\"40\" rx=\"6.2\" fill=\"url(#pi-metal)\" stroke=\"rgba(0,0,0,.34)\" stroke-width=\".6\"/><rect x=\"37.1\" y=\"13.8\" width=\"1.7\" height=\"8.6\" rx=\".85\" fill=\"url(#pi-metal-v)\" stroke=\"rgba(0,0,0,.34)\" stroke-width=\".45\"/><path d=\"M35.9 9.6l1.4.1M36.2 39.6l1.3-.2\" fill=\"none\" stroke=\"#7f8288\" stroke-width=\"0.9\" /><rect x=\"11\" y=\"3\" width=\"24\" height=\"40\" rx=\"6\" fill=\"url(#pi-titan)\"/><path d=\"M35 20.5v7.6L22.5 43h-7.4z\" fill=\"#fff\" opacity=\".08\"/><path fill-rule=\"evenodd\" d=\"M16.8 5.6h4.6a3.2 3.2 0 0 1 3.2 3.2v4.6a3.2 3.2 0 0 1 -3.2 3.2h-4.6a3.2 3.2 0 0 1 -3.2 -3.2v-4.6a3.2 3.2 0 0 1 3.2 -3.2zM17.2 6.9h3.8a2.3 2.3 0 0 1 2.3 2.3v3.8a2.3 2.3 0 0 1 -2.3 2.3h-3.8a2.3 2.3 0 0 1 -2.3 -2.3v-3.8a2.3 2.3 0 0 1 2.3 -2.3z\" fill=\"url(#pi-metal)\"/><path d=\"M17.2 6.9h3.8a2.3 2.3 0 0 1 2.3 2.3v3.8a2.3 2.3 0 0 1 -2.3 2.3h-3.8a2.3 2.3 0 0 1 -2.3 -2.3v-3.8a2.3 2.3 0 0 1 2.3 -2.3z\" fill=\"#0d0d0f\"/><rect x=\"11\" y=\"3\" width=\"24\" height=\"40\" rx=\"6\" fill=\"none\" stroke=\"rgba(255,255,255,.28)\" stroke-width=\".7\"/><rect x=\"11\" y=\"3\" width=\"24\" height=\"40\" rx=\"6\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".4\"/>", "v": "<ellipse cx=\"23.5\" cy=\"45.2\" rx=\"12.5\" ry=\"1.9\" fill=\"url(#pi-sh)\"/><path fill-rule=\"evenodd\" d=\"M18.1 3.5h10.8a5.6 5.6 0 0 1 5.6 5.6v27.8a5.6 5.6 0 0 1 -5.6 5.6h-10.8a5.6 5.6 0 0 1 -5.6 -5.6v-27.8a5.6 5.6 0 0 1 5.6 -5.6zM18.5 6.6h4.2a2.9 2.9 0 0 1 2.9 2.9v4.2a2.9 2.9 0 0 1 -2.9 2.9h-4.2a2.9 2.9 0 0 1 -2.9 -2.9v-4.2a2.9 2.9 0 0 1 2.9 -2.9z\" fill=\"url(#pi-back)\"/><path d=\"M34.5 19.5v7.4L22.6 42.5h-7.2z\" fill=\"#fff\" opacity=\".42\"/><path d=\"M34.5 29.6v2.6L27.4 42.5h-2.6z\" fill=\"#fff\" opacity=\".3\"/><path d=\"M18.5 6.6h4.2a2.9 2.9 0 0 1 2.9 2.9v4.2a2.9 2.9 0 0 1 -2.9 2.9h-4.2a2.9 2.9 0 0 1 -2.9 -2.9v-4.2a2.9 2.9 0 0 1 2.9 -2.9z\" fill=\"none\" stroke=\"rgba(120,92,52,.55)\" stroke-width=\".8\"/><path d=\"M18.1 3.5h10.8a5.6 5.6 0 0 1 5.6 5.6v27.8a5.6 5.6 0 0 1 -5.6 5.6h-10.8a5.6 5.6 0 0 1 -5.6 -5.6v-27.8a5.6 5.6 0 0 1 5.6 -5.6z\" fill=\"none\" stroke=\"rgba(60,48,30,.32)\" stroke-width=\".6\"/><path d=\"M18 3.95h11\" fill=\"none\" stroke=\"rgba(255,255,255,.9)\" stroke-width=\"0.6\" stroke-linecap=\"round\"/>", "sv": "<ellipse cx=\"23.5\" cy=\"45.2\" rx=\"12.5\" ry=\"1.9\" fill=\"url(#pi-sh)\"/><path fill-rule=\"evenodd\" d=\"M18.1 3.5h10.8a5.6 5.6 0 0 1 5.6 5.6v27.8a5.6 5.6 0 0 1 -5.6 5.6h-10.8a5.6 5.6 0 0 1 -5.6 -5.6v-27.8a5.6 5.6 0 0 1 5.6 -5.6zM17.05 9.8a2.35 2.35 0 1 0 4.7 0a2.35 2.35 0 1 0 -4.7 0zM17.05 15.9a2.35 2.35 0 1 0 4.7 0a2.35 2.35 0 1 0 -4.7 0zM17.05 22a2.35 2.35 0 1 0 4.7 0a2.35 2.35 0 1 0 -4.7 0z\" fill=\"url(#pi-back)\"/><path d=\"M34.5 19.5v7.4L22.6 42.5h-7.2z\" fill=\"#fff\" opacity=\".42\"/><path d=\"M34.5 29.6v2.6L27.4 42.5h-2.6z\" fill=\"#fff\" opacity=\".3\"/><circle cx=\"19.4\" cy=\"9.8\" r=\"2.35\" fill=\"none\" stroke=\"rgba(120,92,52,.55)\" stroke-width=\".8\"/><circle cx=\"19.4\" cy=\"15.9\" r=\"2.35\" fill=\"none\" stroke=\"rgba(120,92,52,.55)\" stroke-width=\".8\"/><circle cx=\"19.4\" cy=\"22\" r=\"2.35\" fill=\"none\" stroke=\"rgba(120,92,52,.55)\" stroke-width=\".8\"/><path d=\"M18.1 3.5h10.8a5.6 5.6 0 0 1 5.6 5.6v27.8a5.6 5.6 0 0 1 -5.6 5.6h-10.8a5.6 5.6 0 0 1 -5.6 -5.6v-27.8a5.6 5.6 0 0 1 5.6 -5.6z\" fill=\"none\" stroke=\"rgba(60,48,30,.32)\" stroke-width=\".6\"/><path d=\"M18 3.95h11\" fill=\"none\" stroke=\"rgba(255,255,255,.9)\" stroke-width=\"0.6\" stroke-linecap=\"round\"/>", "f": "<ellipse cx=\"23.5\" cy=\"45.2\" rx=\"12.5\" ry=\"1.9\" fill=\"url(#pi-sh)\"/><rect x=\"12.5\" y=\"3.5\" width=\"22\" height=\"39\" rx=\"5.6\" fill=\"url(#pi-metal-v)\"/><path d=\"M18.1 3.5h10.8a5.6 5.6 0 0 1 5.6 5.6v6.4h-22V9.1a5.6 5.6 0 0 1 5.6-5.6z\" fill=\"#c4c7cc\"/><rect x=\"16\" y=\"19.2\" width=\"15\" height=\"19.4\" rx=\"2.4\" fill=\"url(#pi-back)\" stroke=\"#c98a2e\" stroke-width=\"1\"/><path d=\"M31 25.4v4.6L22.8 38.6h-4.4z\" fill=\"#fff\" opacity=\".5\"/><rect x=\"12.5\" y=\"3.5\" width=\"22\" height=\"39\" rx=\"5.6\" fill=\"none\" stroke=\"rgba(0,0,0,.34)\" stroke-width=\".6\"/>", "p": "<ellipse cx=\"24\" cy=\"41.6\" rx=\"15\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><rect x=\"20.6\" y=\"9.5\" width=\"6.8\" height=\"20\" fill=\"#c98a2e\"/><rect x=\"23.05\" y=\"9.5\" width=\"1.9\" height=\"20\" fill=\"#f0c46e\" opacity=\".75\"/><rect x=\"16.6\" y=\"4\" width=\"14.8\" height=\"7.2\" rx=\"1.1\" fill=\"#7a4a1a\"/><rect x=\"17.4\" y=\"4.8\" width=\"13.2\" height=\"5.6\" rx=\".7\" fill=\"#c98a2e\"/><path d=\"M19.6 7.6h8.8\" fill=\"none\" stroke=\"#f0c46e\" stroke-width=\"0.7\" stroke-dasharray=\".9 .9\"/><rect x=\"9.5\" y=\"28\" width=\"29\" height=\"11.5\" rx=\"5.75\" fill=\"url(#pi-metal-v)\" stroke=\"rgba(0,0,0,.34)\" stroke-width=\".6\"/><rect x=\"14.6\" y=\"31.6\" width=\"18.8\" height=\"4.3\" rx=\"2.15\" fill=\"#151517\"/><rect x=\"18.2\" y=\"33.2\" width=\"11.6\" height=\"1.1\" rx=\".55\" fill=\"#8c9096\"/><path d=\"M14 28.6h20\" fill=\"none\" stroke=\"rgba(255,255,255,.9)\" stroke-width=\"0.6\" stroke-linecap=\"round\"/>", "t": "<ellipse cx=\"24\" cy=\"45.6\" rx=\"16.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><path fill-rule=\"evenodd\" d=\"M12.1 4h23.8a4.6 4.6 0 0 1 4.6 4.6v31.3a4.6 4.6 0 0 1 -4.6 4.6h-23.8a4.6 4.6 0 0 1 -4.6 -4.6v-31.3a4.6 4.6 0 0 1 4.6 -4.6zM11.8 7.1h24.4a1.2 1.2 0 0 1 1.2 1.2v31.9a1.2 1.2 0 0 1 -1.2 1.2h-24.4a1.2 1.2 0 0 1 -1.2 -1.2v-31.9a1.2 1.2 0 0 1 1.2 -1.2z\" fill=\"#151311\"/><path d=\"M11.8 7.1h24.4a1.2 1.2 0 0 1 1.2 1.2v31.9a1.2 1.2 0 0 1 -1.2 1.2h-24.4a1.2 1.2 0 0 1 -1.2 -1.2v-31.9a1.2 1.2 0 0 1 1.2 -1.2z\" fill=\"url(#pi-clear)\"/><path d=\"M10.6 21.4 24.9 7.1h7.6L10.6 29z\" fill=\"#fff\" opacity=\".7\"/><path d=\"M10.6 32.4 35.9 7.1h1.5v1.4L10.6 35.3z\" fill=\"#fff\" opacity=\".55\"/><path d=\"M12.1 4h23.8a4.6 4.6 0 0 1 4.6 4.6v31.3a4.6 4.6 0 0 1 -4.6 4.6h-23.8a4.6 4.6 0 0 1 -4.6 -4.6v-31.3a4.6 4.6 0 0 1 4.6 -4.6z\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/>", "l": "<ellipse cx=\"24\" cy=\"45.6\" rx=\"16.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><rect x=\"7.5\" y=\"4\" width=\"33\" height=\"40.5\" rx=\"2.4\" fill=\"url(#pi-metal)\"/><rect x=\"9.4\" y=\"5.9\" width=\"29.2\" height=\"36.7\" rx=\"1\" fill=\"url(#pi-wall)\"/><path d=\"M9.4 5.9h12L9.4 22.6z\" fill=\"url(#pi-glare)\"/><rect x=\"7.5\" y=\"4\" width=\"33\" height=\"40.5\" rx=\"2.4\" fill=\"none\" stroke=\"rgba(0,0,0,.36)\" stroke-width=\".6\"/>", "cons": "<ellipse cx=\"24\" cy=\"38.4\" rx=\"18.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><rect x=\"4.5\" y=\"12\" width=\"39\" height=\"23.5\" rx=\"3.2\" fill=\"url(#pi-glass)\"/><rect x=\"8\" y=\"14.3\" width=\"32\" height=\"18.9\" rx=\"1\" fill=\"url(#pi-wall2)\"/><path d=\"M8 14.3h13.4L8 27.2z\" fill=\"url(#pi-glare)\"/><rect x=\"4.5\" y=\"12\" width=\"39\" height=\"23.5\" rx=\"3.2\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/>", "mac": "<ellipse cx=\"24\" cy=\"39.6\" rx=\"19\" ry=\"1.7\" fill=\"url(#pi-sh)\"/><rect x=\"5\" y=\"6.5\" width=\"38\" height=\"27\" rx=\"2.8\" fill=\"url(#pi-glass)\"/><rect x=\"7.2\" y=\"8.6\" width=\"33.6\" height=\"22.6\" rx=\"1.1\" fill=\"url(#pi-wall2)\"/><path d=\"M7.2 8.6h14L7.2 22.4z\" fill=\"url(#pi-glare)\"/><rect x=\"5\" y=\"6.5\" width=\"38\" height=\"27\" rx=\"2.8\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/><rect x=\"7.4\" y=\"33.4\" width=\"33.2\" height=\"3.8\" rx=\"1.5\" fill=\"url(#pi-metal-v)\" stroke=\"rgba(0,0,0,.3)\" stroke-width=\".5\"/>", "o": "<ellipse cx=\"23\" cy=\"44\" rx=\"16\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><g transform=\"rotate(-45 24 24)\"><rect x=\"22.4\" y=\"4.6\" width=\"3.2\" height=\"37\" rx=\"1.6\" fill=\"#2b2b30\" stroke=\"rgba(0,0,0,.6)\" stroke-width=\".5\"/><path d=\"M22.4 7.6 24 3.8l1.6 3.8z\" fill=\"#e2b662\"/><path d=\"M22.4 38.6 24 42.4l1.6-3.8z\" fill=\"#e2b662\"/></g><g transform=\"rotate(45 24 24)\"><rect x=\"22.8\" y=\"24.6\" width=\"2.4\" height=\"17.6\" rx=\"1.1\" fill=\"url(#pi-metal)\" stroke=\"rgba(0,0,0,.3)\" stroke-width=\".4\"/><rect x=\"23.2\" y=\"41.4\" width=\"1.6\" height=\"3.4\" rx=\".5\" fill=\"#4b4e53\"/><rect x=\"20.8\" y=\"20.6\" width=\"6.4\" height=\"4.8\" rx=\".9\" fill=\"url(#pi-gold)\"/><rect x=\"19.4\" y=\"2.4\" width=\"9.2\" height=\"19.2\" rx=\"4.2\" fill=\"url(#pi-graphite)\"/><path d=\"M22 6.4v11.2M24 6.4v11.2M26 6.4v11.2\" stroke=\"rgba(255,255,255,.17)\" stroke-width=\".8\"/><rect x=\"19.4\" y=\"2.4\" width=\"9.2\" height=\"19.2\" rx=\"4.2\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/></g>", "fan": "<circle cx=\"24\" cy=\"24\" r=\"19.5\" fill=\"url(#pi-graphite)\"/><circle cx=\"24\" cy=\"24\" r=\"16.6\" fill=\"#121214\"/><g fill=\"none\" stroke=\"#4c4c53\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(0 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(27.69 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(55.38 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(83.08 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(110.77 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(138.46 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(166.15 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(193.85 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(221.54 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(249.23 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(276.92 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(304.62 24 24)\"/><path d=\"M24 17.2Q28.2 14.3 30.6 9.4\" transform=\"rotate(332.31 24 24)\"/></g><circle cx=\"24\" cy=\"24\" r=\"6.2\" fill=\"url(#pi-gold)\"/><circle cx=\"24\" cy=\"24\" r=\"2\" fill=\"#7a4a1a\"/><path d=\"M9.4 16.6a15.8 15.8 0 0 1 9.4-9.2\" fill=\"none\" stroke=\"rgba(255,255,255,.3)\" stroke-width=\"1\" stroke-linecap=\"round\"/><circle cx=\"24\" cy=\"24\" r=\"19.5\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/>", "alim": "<ellipse cx=\"24\" cy=\"39.4\" rx=\"18.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><rect x=\"4.5\" y=\"11.5\" width=\"39\" height=\"25.5\" rx=\"3\" fill=\"url(#pi-metal-v)\" stroke=\"rgba(0,0,0,.36)\" stroke-width=\".6\"/><rect x=\"8.4\" y=\"16.2\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"12.4\" y=\"16.2\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"16.4\" y=\"16.2\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"20.4\" y=\"16.2\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"24.4\" y=\"16.2\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"8.4\" y=\"22\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"12.4\" y=\"22\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"16.4\" y=\"22\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"20.4\" y=\"22\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"24.4\" y=\"22\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"8.4\" y=\"27.8\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"12.4\" y=\"27.8\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"16.4\" y=\"27.8\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"20.4\" y=\"27.8\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"24.4\" y=\"27.8\" width=\"2.3\" height=\"4.2\" rx=\"1.15\" fill=\"#5d6066\"/><rect x=\"29.6\" y=\"17.4\" width=\"10\" height=\"13.6\" rx=\"2\" fill=\"#1a1a1d\"/><path d=\"M33.3 21.2a3 3 0 0 0 0 6h2.6a3 3 0 0 0 0-6z\" fill=\"#3a3a40\"/><circle cx=\"33.4\" cy=\"24.2\" r=\".8\" fill=\"#d0d3d8\"/><circle cx=\"35.8\" cy=\"24.2\" r=\".8\" fill=\"#d0d3d8\"/><path d=\"M32 16.1h6.4\" stroke=\"#e2b662\" stroke-width=\"1.2\" stroke-linecap=\"round\"/><path d=\"M8 12.1h32\" fill=\"none\" stroke=\"rgba(255,255,255,.95)\" stroke-width=\"0.6\" stroke-linecap=\"round\"/>", "disc": "<ellipse cx=\"24\" cy=\"41.2\" rx=\"18.5\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><circle cx=\"24\" cy=\"19.6\" r=\"14.6\" fill=\"url(#pi-disc)\" stroke=\"rgba(0,0,0,.24)\" stroke-width=\".6\"/><circle cx=\"24\" cy=\"19.6\" r=\"9.6\" fill=\"none\" stroke=\"rgba(255,255,255,.55)\" stroke-width=\".7\"/><circle cx=\"24\" cy=\"19.6\" r=\"4.7\" fill=\"#e7e8eb\" stroke=\"rgba(0,0,0,.18)\" stroke-width=\".5\"/><circle cx=\"24\" cy=\"19.6\" r=\"1.9\" fill=\"#fff\" stroke=\"rgba(0,0,0,.26)\" stroke-width=\".5\"/><rect x=\"4.5\" y=\"26.2\" width=\"39\" height=\"13.4\" rx=\"2.6\" fill=\"url(#pi-graphite)\"/><rect x=\"8.6\" y=\"28.8\" width=\"30.8\" height=\"1.9\" rx=\".95\" fill=\"#0a0a0c\"/><circle cx=\"38.4\" cy=\"35.1\" r=\"1.15\" fill=\"#e2b662\"/><rect x=\"4.5\" y=\"26.2\" width=\"39\" height=\"13.4\" rx=\"2.6\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/>", "g": "<ellipse cx=\"24\" cy=\"41.4\" rx=\"19\" ry=\"1.8\" fill=\"url(#pi-sh)\"/><g transform=\"translate(2.4 10.6) scale(.27)\"><rect x=\"24\" y=\"-6\" width=\"30\" height=\"26\" rx=\"12\" fill=\"#55555c\" stroke=\"rgba(0,0,0,.6)\" stroke-width=\"2.2\"/><rect x=\"106\" y=\"-6\" width=\"30\" height=\"26\" rx=\"12\" fill=\"url(#pi-gold)\" stroke=\"#8a5d14\" stroke-width=\"2.2\"/><path d=\"M40 10H120C136 10 146 18 150 32L157 72C160 90 152 102 140 102C130 102 124 96 118 86L112 76C110 73 107 72 104 72H56C53 72 50 73 48 76L42 86C36 96 30 102 20 102C8 102 0 90 3 72L10 32C14 18 24 10 40 10Z\" fill=\"url(#pi-graphite)\" stroke=\"rgba(0,0,0,.6)\" stroke-width=\"2.2\"/><rect x=\"55\" y=\"15\" width=\"50\" height=\"28\" rx=\"5\" fill=\"#232327\" stroke=\"rgba(255,255,255,.16)\" stroke-width=\"1.6\"/><path d=\"M28.5 31h7v6.5H42v7h-6.5V51h-7v-6.5H22v-7h6.5z\" fill=\"#141416\"/><g fill=\"#141416\"><circle cx=\"128\" cy=\"31\" r=\"4.6\"/><circle cx=\"118.5\" cy=\"40.5\" r=\"4.6\"/><circle cx=\"137.5\" cy=\"40.5\" r=\"4.6\"/><circle cx=\"128\" cy=\"50\" r=\"4.6\"/></g><circle cx=\"57\" cy=\"60\" r=\"10\" fill=\"#0c0c0e\"/><circle cx=\"57\" cy=\"60\" r=\"6.6\" fill=\"#3a3a40\"/><circle cx=\"103\" cy=\"60\" r=\"10\" fill=\"#0c0c0e\"/><circle cx=\"103\" cy=\"60\" r=\"6.6\" fill=\"#3a3a40\"/></g>", "n": "<ellipse cx=\"20\" cy=\"43.4\" rx=\"13\" ry=\"1.7\" fill=\"url(#pi-sh)\"/><g transform=\"rotate(-36 22 26)\"><rect x=\"19\" y=\"25.4\" width=\"6\" height=\"18.6\" rx=\"3\" fill=\"url(#pi-graphite)\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/><rect x=\"18.2\" y=\"19.8\" width=\"7.6\" height=\"6.4\" rx=\"1\" fill=\"url(#pi-gold)\"/><path d=\"M18.6 20.1C17.5 14.2 17.4 10.2 18.2 6.3c2.6-1.2 5-1.2 7.6 0 .8 3.9.7 7.9-.4 13.8z\" fill=\"#f3ebdd\" stroke=\"rgba(120,92,52,.5)\" stroke-width=\".6\"/><path d=\"M20.4 18.6V8.6M22 18.6V7.6M23.6 18.6V8.6\" stroke=\"rgba(150,118,74,.4)\" stroke-width=\".6\"/></g><path d=\"M36.6 5.6L37.82 9.78L42 11L37.82 12.22L36.6 16.4L35.38 12.22L31.2 11L35.38 9.78z\" fill=\"#e2b662\"/><path d=\"M41.4 18.4L42.08 20.72L44.4 21.4L42.08 22.08L41.4 24.4L40.72 22.08L38.4 21.4L40.72 20.72z\" fill=\"#e2b662\"/><path d=\"M29.4 3.4L29.9 5.1L31.6 5.6L29.9 6.1L29.4 7.8L28.9 6.1L27.2 5.6L28.9 5.1z\" fill=\"#e2b662\" opacity=\".7\"/><circle cx=\"8.6\" cy=\"33.4\" r=\"1\" fill=\"#bdb6ab\"/><circle cx=\"12.2\" cy=\"37.8\" r=\"0.8\" fill=\"#bdb6ab\"/><circle cx=\"6.8\" cy=\"39.6\" r=\"0.7\" fill=\"#bdb6ab\"/>", "d": "<ellipse cx=\"24\" cy=\"44.4\" rx=\"18\" ry=\"1.6\" fill=\"url(#pi-sh)\"/><rect x=\"6\" y=\"30.6\" width=\"36\" height=\"11.6\" rx=\"2.2\" fill=\"url(#pi-board)\" stroke=\"rgba(0,0,0,.5)\" stroke-width=\".6\"/><path d=\"M8.8 36.4h7.6l2.2-2.4h10.8l2.2 2.4h7.6\" fill=\"none\" stroke=\"#c98a2e\" stroke-width=\"1\" /><path d=\"M8.8 39.6h11.4M27.8 39.6h11.4\" fill=\"none\" stroke=\"#c98a2e\" stroke-width=\"0.8\" opacity=\".75\"/><rect x=\"20.4\" y=\"32.7\" width=\"7.2\" height=\"3.4\" rx=\".6\" fill=\"#111312\"/><path d=\"M24 3.4c5.9 6.9 9.7 12.3 9.7 17a9.7 9.7 0 0 1-19.4 0c0-4.7 3.8-10.1 9.7-17z\" fill=\"url(#pi-drop)\" stroke=\"rgba(30,70,110,.45)\" stroke-width=\".6\"/><path d=\"M19.1 21.4a5 5 0 0 0 3.7 4.9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.6\" stroke-linecap=\"round\" opacity=\".9\"/>", "x": "<ellipse cx=\"11.3\" cy=\"44\" rx=\"7.5\" ry=\"1.4\" fill=\"url(#pi-sh)\"/><ellipse cx=\"36.3\" cy=\"42.6\" rx=\"8.5\" ry=\"1.5\" fill=\"url(#pi-sh)\"/><rect x=\"4.5\" y=\"17.6\" width=\"13.6\" height=\"25\" rx=\"3.4\" fill=\"url(#pi-glass)\"/><rect x=\"5.8\" y=\"18.9\" width=\"11\" height=\"22.4\" rx=\"2.3\" fill=\"url(#pi-wall)\" opacity=\".5\"/><rect x=\"4.5\" y=\"17.6\" width=\"13.6\" height=\"25\" rx=\"3.4\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/><rect x=\"28.5\" y=\"10.6\" width=\"15.6\" height=\"30\" rx=\"3.9\" fill=\"url(#pi-glass)\"/><rect x=\"29.9\" y=\"12\" width=\"12.8\" height=\"27.2\" rx=\"2.6\" fill=\"url(#pi-wall)\"/><path d=\"M31.9 12h5.4l-7.4 9.4v-7.4a2 2 0 0 1 2-2z\" fill=\"url(#pi-glare)\"/><rect x=\"28.5\" y=\"10.6\" width=\"15.6\" height=\"30\" rx=\"3.9\" fill=\"none\" stroke=\"rgba(0,0,0,.55)\" stroke-width=\".6\"/><path d=\"M11.6 13.6C14.8 7.4 21.4 4.8 29.6 6.4\" fill=\"none\" stroke=\"#c98a2e\" stroke-width=\"2.1\" stroke-linecap=\"round\"/><path d=\"M27.2 3.2l3.3 3.3-3.8 2.4\" fill=\"none\" stroke=\"#c98a2e\" stroke-width=\"2.1\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><circle cx=\"21.2\" cy=\"24.6\" r=\"1.15\" fill=\"#e2b662\"/><circle cx=\"24.6\" cy=\"22.2\" r=\"1.15\" fill=\"#e2b662\"/>"};
+  function iconKey(dev, k, m) {
+    if (k === 'e' || k === 'eo' || k === 'ec') {
+      if (dev === 'switch') return 'cons';
+      if (dev === 'mac') return 'mac';
+      if (dev === 'galaxytab' || (DEVS[dev].shapes || {})[m] === 'tablet') return 'l';   // a tablet's screen: its lit panel
+      return 'e';
+    }
+    if (dev === 'samsung' && k === 'v') return 'sv';
+    return k === 'bo' ? 'b' : k === 'cu' ? 'c' : k;
+  }
+  function icon(dev, k, m) {
+    var key = iconKey(dev, k, m);
+    return '<svg viewBox="0 0 48 48">' + (ICON_A[key] || ICON_A.o) + '</svg>';
   }
   function variantIn(from, models) {
     if (models.indexOf(from) > -1) return from;
@@ -2278,7 +2307,7 @@ html.qm-open { overflow: hidden; }
     if (smooth && box.scrollTo) box.scrollTo({ left: left, behavior: reduce.matches ? 'auto' : 'smooth' }); else box.scrollLeft = left;
   }
   function moveThumb(animate) {
-    var inp = modelsBox.querySelector('input:checked'); if (!inp) return;
+    var inp = modelsBox.querySelector('input:checked'); thumb.style.opacity = inp ? '' : '0'; if (!inp) return;
     var l = inp.parentNode;
     if (!animate) thumb.style.transition = 'none';
     thumb.style.width = l.offsetWidth + 'px';
@@ -2287,13 +2316,22 @@ html.qm-open { overflow: hidden; }
     centerIn(modelsBox, l, animate);
   }
   function checkedGen() { var i = gensBox.querySelector('input:checked'); return i && i.parentNode; }
+  // with nothing chosen yet, the row of generations is shown around the device's most common one
+  function genAnchor() { return checkedGen() || gensBox.children[genOf(cur, DEVS[cur].def)]; }
+  function settle() {                            // a choice with one answer is made for the visitor: one range, one model
+    var d = DEVS[cur], st = state[cur];
+    if (st.gen < 0 && d.gens.length < 2) st.gen = 0;
+    if (st.gen > -1 && !st.model && d.gens[st.gen][1].length === 1) st.model = d.gens[st.gen][1][0];
+  }
   function onGen(k) {
     var st = state[cur];
-    st.gen = k; st.model = variantIn(st.model, DEVS[cur].gens[k][1]); remember();
+    // a model chosen before: the same kind in this generation (a « Pro » stays a « Pro »); none yet: the visitor picks it
+    st.gen = k; st.model = st.model ? variantIn(st.model, DEVS[cur].gens[k][1]) : null; settle(); remember();
     renderModels(true); renderPrices(true);
     centerIn(gensBox, checkedGen(), true);
   }
   function renderGens() {
+    settle();
     var d = DEVS[cur], st = state[cur], one = d.gens.length < 2;
     gensBox.textContent = '';
     d.gens.forEach(function (g, i) { gensBox.appendChild(radio('chip', 'gen', String(i), g[0], i === st.gen, function () { onGen(i); })); });
@@ -2302,6 +2340,8 @@ html.qm-open { overflow: hidden; }
   function renderModels(animate) {
     var st = state[cur];
     all('.seg-opt', modelsBox).forEach(function (l) { l.parentNode.removeChild(l); });
+    $('model-step').hidden = st.gen < 0;          // the models come once the generation is chosen
+    if (st.gen < 0) return;
     DEVS[cur].gens[st.gen][1].forEach(function (m) {
       // the Mac: its name is long (« MacBook Pro 14" M3 (2023) »), its range says the rest: « M3 (2023) »
       modelsBox.appendChild(radio('seg-opt', 'model', m, cur === 'iphone' && m === 'Air' ? 'iPhone Air' : (DEVS[cur].labels || {})[m] || m, m === st.model,
@@ -2332,7 +2372,7 @@ html.qm-open { overflow: hidden; }
   function tile(key, label, sub, v, m, k, wide) {
     var a = document.createElement('a'); a.className = 'pz-tile' + (wide ? ' wide' : ''); a.style.setProperty('--k', k);
     a.setAttribute('data-k', key);
-    a.innerHTML = '<span class="pz-ico" aria-hidden="true">' + icon(cur, key) + '</span><span class="pz-go" aria-hidden="true">' + CHEVRON + '</span>' +
+    a.innerHTML = '<span class="pz-ico" aria-hidden="true">' + icon(cur, key, m) + '</span><span class="pz-go" aria-hidden="true">' + CHEVRON + '</span>' +
       '<span class="pz-txt"><span class="pz-name">' + label + '</span>' + (sub ? '<span class="pz-sub">' + sub + '</span>' : '') +
       (ordered(cur, key) ? ORDER_MARK : '') + '</span>' +
       (v == null ? '<span class="pz-price pz-quote">Sur devis</span>' : money(v, 'pz-price'));
@@ -2418,7 +2458,8 @@ html.qm-open { overflow: hidden; }
     else if (d[2] === 'notch') setPx(notch, { width: d[4] * k, height: 5.7 * k, top: top - .5, left: '50%', borderRadius: '0 0 ' + (3.4 * k).toFixed(2) + 'px ' + (3.4 * k).toFixed(2) + 'px', background: '#070504', opacity: '1' });
     else setPx(notch, { width: 19.5 * k, height: 5.8 * k, top: top + 2.1 * k, left: '50%', borderRadius: 3 * k, background: '#070504', opacity: '1' });
     setPx(homeB, { width: 11 * k, height: 11 * k, bottom: (top - 11 * k) / 2, opacity: home ? '1' : '0' });
-    setPx(ptime, { fontSize: (home ? 9.5 : 11) * k, top: home ? '9%' : '15%', opacity: '1' });
+    setPx(ptime, { fontSize: (home ? 8.6 : 10) * k, top: home ? '5%' : '7.5%', opacity: '1' });
+    phone.setAttribute('data-front', d[2]);
   }
   function drawDevice(dev, m) {
     var shape = (DEVS[dev].shapes || {})[m] || DEVS[dev].shape, bw = 0, bh = 0;
@@ -2440,7 +2481,7 @@ html.qm-open { overflow: hidden; }
       else setPx(notch, { width: (cam === 'pill-r' ? 7.8 : 3.3) * k, height: 3.3 * k, top: side + 2.4 * k,
                           left: cam === 'hole-r' || cam === 'pill-r' ? w - side - 7 * k : cam === 'hole-l' ? side + 7 * k : '50%', borderRadius: 9 * k, background: '#070504', opacity: '1' });
       setPx(homeB, { width: 0, height: 0, opacity: '0' });
-      setPx(ptime, { fontSize: 11 * k, top: '15%', opacity: '1' });
+      setPx(ptime, { fontSize: 10 * k, top: '7.5%', opacity: '1' }); phone.setAttribute('data-front', 'hole');
     } else if (shape === 'tablet') {
       // sized against the 13-inch iPad Pro, so every iPad keeps its scale (the Galaxy Tab: against its 14.6-inch Ultra)
       var sc = DEVS[dev].scale || [216, 282];
@@ -2449,7 +2490,7 @@ html.qm-open { overflow: hidden; }
       setPx(scr, { top: d[4] * k, bottom: d[4] * k, left: d[3] * k, right: d[3] * k, borderRadius: d[2] ? 1.2 * k : Math.max(2, r - d[3] * k) });
       setPx(notch, { width: 2.4 * k, height: 2.4 * k, top: (d[4] - 2.4) * k / 2, left: '50%', borderRadius: '50%', background: '#2b241e', opacity: '1' });
       setPx(homeB, { width: 11 * k, height: 11 * k, bottom: (d[4] - 11) * k / 2, opacity: d[2] ? '1' : '0' });
-      setPx(ptime, { fontSize: 15 * k, top: '12%', opacity: '1' });
+      setPx(ptime, { fontSize: 13 * k, top: '8%', opacity: '1' }); phone.setAttribute('data-front', d[2] ? 'home' : 'none');
     } else if (shape === 'laptop') {
       // a MacBook open, seen from the front: its lid to its real size, all at one scale (the 15 and 16 inches fill the
       // box), the base under it (tool.css); a notch on the newest, a camera in the border on the others
@@ -2459,7 +2500,7 @@ html.qm-open { overflow: hidden; }
       if (d[2]) setPx(notch, { width: 30 * k, height: 5.2 * k, top: d[4] * k - .5, left: '50%', borderRadius: '0 0 ' + (2.4 * k).toFixed(2) + 'px ' + (2.4 * k).toFixed(2) + 'px', background: '#070504', opacity: '1' });
       else setPx(notch, { width: 2.2 * k, height: 2.2 * k, top: (d[4] - 2.2) * k / 2, left: '50%', borderRadius: '50%', background: '#2b241e', opacity: '1' });
       setPx(homeB, { width: 0, height: 0, opacity: '0' });
-      setPx(ptime, { fontSize: 24 * k, top: '17%', opacity: '1' });
+      setPx(ptime, { fontSize: 19 * k, top: '9%', opacity: '1' }); phone.setAttribute('data-front', 'none');
     } else if (shape === 'tower') {
       // a PS5 standing, to its real height and width (all three at one scale), a line of light down the middle
       k = Math.min(bw / 112, bh / 396) * .96; w = d[0] * k; h = d[1] * k; r = 9 * k;
@@ -2474,21 +2515,57 @@ html.qm-open { overflow: hidden; }
       setPx(scr, { top: d[4] * k, bottom: d[4] * k, left: d[3] * k, right: d[3] * k, borderRadius: 1.4 * k });
       setPx(notch, { width: 0, height: 0, opacity: '0' });
       setPx(homeB, { width: 0, height: 0, opacity: '0' });
-      setPx(ptime, { opacity: '0' });
+      setPx(ptime, { fontSize: 9 * k, top: '9%', opacity: '1' }); phone.setAttribute('data-front', 'none');
       var jw = d[2] ? 36 * k : (d[3] - 3) * k;
       if (d[2]) phone.removeAttribute('data-lite'); else phone.setAttribute('data-lite', '');
       setPx(jl, { width: jw, opacity: '1', borderRadius: r + 'px 0 0 ' + r + 'px' });
       setPx(jr, { width: jw, opacity: '1', borderRadius: '0 ' + r + 'px ' + r + 'px 0' });
     }
   }
+  /* v31: the screen wakes on the lock screen, then the notification comes down, then it goes off: a loop of 15 s
+     (owner, 2026-12-30), from the model chosen; it runs while the device is on the screen and the page is in view */
+  var woken = '', looping = false, stageSeen = true, wakeT = [], LOOP = 15000;
+  function clearWake() { wakeT.forEach(clearTimeout); wakeT = []; }
+  function at(ms, f) { wakeT.push(setTimeout(f, ms)); }
+  function cycle() {
+    clearWake();
+    phone.classList.add('snap'); phone.classList.remove('awake', 'notified', 'asleep'); void phone.offsetWidth; phone.classList.remove('snap');
+    if (reduce.matches) { phone.classList.add('awake', 'notified'); return; }
+    at(400, function () { phone.classList.add('awake'); });                       // it wakes on the lock screen
+    at(1500, function () { phone.classList.add('notified'); });                   // the notification comes down
+    at(LOOP - 700, function () { phone.classList.add('asleep'); phone.classList.remove('awake', 'notified'); });   // off
+    at(LOOP, function () { if (looping && stageSeen && !document.hidden) cycle(); });
+  }
+  function wake(m) {
+    if (!m) { woken = ''; looping = false; clearWake(); phone.classList.remove('awake', 'notified', 'asleep'); return; }
+    if (woken === cur + '|' + m) return;              // the same model: its loop goes on
+    woken = cur + '|' + m; looping = true;
+    var shape = (DEVS[cur].shapes || {})[m] || DEVS[cur].shape;
+    var w = shape === 'tablet' ? ['tablette', 'neuve'] : shape === 'laptop' ? ['Mac', 'neuf'] : shape === 'console' ? ['console', 'neuve'] : ['téléphone', 'neuf'];
+    $('pz-notif-m').textContent = 'Réparation terminée. Votre ' + w[0] + ' est comme ' + w[1] + '.';
+    if (stageSeen && !document.hidden) cycle();
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+    var was = stageSeen; stageSeen = es[es.length - 1].isIntersecting;
+    if (stageSeen && !was && looping) cycle();
+  }, { threshold: .3 }).observe($('pz-device'));
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && looping && stageSeen) cycle(); });
   function renderPrices(animate) {
     var d = DEVS[cur], m = state[cur].model, pr = d.prices[m] || {}, name = $('pc-model');
-    name.textContent = fullName(cur, m);
-    var ref = (d.refs || {})[m], refEl = $('pc-ref');          // a Mac or an iPad: the references written under it
+    name.textContent = m ? fullName(cur, m) : d.name;
+    var ref = m && (d.refs || {})[m], refEl = $('pc-ref');          // a Mac or an iPad: the references written under it
     if (refEl) { refEl.textContent = ref ? (ref.indexOf(',') > -1 ? 'Références ' : 'Référence ') + ref : ''; refEl.hidden = !ref; }   // v29: the iPads' too
-    drawDevice(cur, m);
+    drawDevice(cur, m || d.def);                   // no model yet: the device's usual shape, without its name
     $('pz-help-text').textContent = d.help;
     mainBox.textContent = ''; smallList.textContent = ''; careBox.textContent = '';
+    wake(m);
+    // v31: no model chosen, no price yet: one line says what to choose
+    $('pz-wait').hidden = !!m;
+    all('.pz-out', $('panel-dev')).forEach(function (el) { el.hidden = !m; });
+    if (!m) {
+      if (animate && !reduce.matches) { name.classList.remove('flip'); void name.offsetWidth; name.classList.add('flip'); }
+      return;
+    }
     function subOf(key) { return ((d.subs || {})[m] || {})[key] || (d.sub || {})[key] || ''; }
     // a repair the model does not have is left out (the PS5 controller has no fan); one without a price reads « Sur devis »
     var tiles = d.main.filter(function (e) {
@@ -2521,7 +2598,7 @@ html.qm-open { overflow: hidden; }
      or on a repair asked for from the home page (tarifs.html#ecran), whose prices get a thin gold line */
   var WANTS = { ecran: ['e', 'eo', 'ec', 't', 'l'], batterie: ['b', 'bo'], cameras: ['Caméra arrière', 'Caméra avant'], chassis: ['c', 'cu', 'v', 'f'],
                 port: ['p', 'Connecteur de charge'], son: ['Haut-parleur du haut', 'Haut-parleur du bas', 'Micro', 'Bouton power', 'Boutons volume'] };
-  var wanted = [], shownTab = 'iphone';
+  var wanted = [], shownTab = null;
   function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
   // every model has an address of its own (tarifs.html#iphone-13-pro, #galaxy-s23-plus…): the search links there
   var SLUGS = {}, jump = false;
@@ -2540,7 +2617,7 @@ html.qm-open { overflow: hidden; }
     if (location.hash.length > 1) { go = location.hash.slice(1); try { go = decodeURIComponent(go); } catch (e) {} }
     if (mem && mem.state) Object.keys(state).forEach(function (k) {
       var s = mem.state[k], g = s && DEVS[k].gens[s.gen];
-      if (g && g[1].indexOf(s.model) > -1) state[k] = { gen: s.gen, model: s.model };
+      if (g) state[k] = { gen: s.gen, model: g[1].indexOf(s.model) > -1 ? s.model : null };
     });
     if (mem && own(DEVS, mem.cur)) cur = mem.cur;
     if (mem && own(DEVS, mem.tab)) shownTab = mem.tab;
@@ -2550,13 +2627,16 @@ html.qm-open { overflow: hidden; }
     else if (own(SLUGS, go)) { var t = SLUGS[go]; shownTab = cur = t[0]; state[t[0]] = { gen: t[1], model: t[2] }; }
     else if (own(WANTS, go)) {
       wanted = WANTS[go];
-      if (cur === 'switch' || cur === 'ps5' || !offers(cur, wanted)) cur = 'iphone';
+      if (!cur || cur === 'switch' || cur === 'ps5' || !offers(cur, wanted)) cur = 'iphone';
       shownTab = cur;
     } else jump = false;
     cur = shownTab;                                // every tab is a device of the tool now (before v23, the PS5 tab was not)
   })();
-  renderGens(); renderModels(false); renderPrices(false);
-  centerIn(gensBox, checkedGen(), false);
+  if (cur) {                                     // a device asked for, or kept from earlier in the visit
+    $('panel-dev').hidden = false; $('pz-start').hidden = true;
+    renderGens(); renderModels(false); renderPrices(false);
+    centerIn(gensBox, genAnchor(), false);
+  }
 
   /* device tabs: iPhone, Samsung, iPad, Galaxy Tab, Mac, Switch and PS5 share the tool */
   var tabs = all('.dtab', $('dtabs')), devPanel = $('panel-dev');
@@ -2564,8 +2644,9 @@ html.qm-open { overflow: hidden; }
     var dev = tab.getAttribute('data-dev');
     tabs.forEach(function (t) { var on = t === tab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     devPanel.setAttribute('aria-labelledby', tab.id);
+    devPanel.hidden = false; $('pz-start').hidden = true;      // the first device chosen: the tool comes in
     if (dev !== cur) { cur = dev; renderGens(); renderModels(false); renderPrices(true); } else { renderPrices(false); moveThumb(false); }
-    centerIn(gensBox, checkedGen(), false);
+    centerIn(gensBox, genAnchor(), false);
     if (!reduce.matches) { devPanel.classList.remove('show'); void devPanel.offsetWidth; devPanel.classList.add('show'); }
     if (focus) tab.focus();
     centerIn($('dtabs'), tab, true);
@@ -2579,7 +2660,7 @@ html.qm-open { overflow: hidden; }
     });
   });
   // open on the tab kept from before (or asked for), without the entrance animations
-  if (shownTab !== 'iphone') {
+  if (shownTab) {
     tabs.forEach(function (t) { var on = t.getAttribute('data-dev') === shownTab; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1; });
     devPanel.setAttribute('aria-labelledby', 'tab-' + shownTab);
     requestAnimationFrame(function () { centerIn($('dtabs'), $('tab-' + shownTab), false); });
@@ -2597,14 +2678,14 @@ html.qm-open { overflow: hidden; }
     }
     else if (own(WANTS, go)) {
       wanted = WANTS[go];
-      dev = cur === 'switch' || cur === 'ps5' || !offers(cur, wanted) ? 'iphone' : cur;
+      dev = !cur || cur === 'switch' || cur === 'ps5' || !offers(cur, wanted) ? 'iphone' : cur;
     } else return;
     if (dev !== shownTab) showTab($('tab-' + dev), false); else markWanted();
     $('tarifs').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
   });
   if (jump) keepJump($('tarifs'));
   requestAnimationFrame(function () { phone.classList.remove('pz-still'); });
-  if ('ResizeObserver' in window) new ResizeObserver(function () { phone.classList.add('pz-still'); drawDevice(cur, state[cur].model); moveThumb(false); requestAnimationFrame(function () { phone.classList.remove('pz-still'); }); }).observe(dbox);
+  if ('ResizeObserver' in window) new ResizeObserver(function () { phone.classList.add('pz-still'); if (cur) { drawDevice(cur, state[cur].model || DEVS[cur].def); moveThumb(false); } requestAnimationFrame(function () { phone.classList.remove('pz-still'); }); }).observe(dbox);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { moveThumb(false); });
 
 
